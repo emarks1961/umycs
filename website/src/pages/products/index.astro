@@ -1,0 +1,61 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products, industries } from '../../lib/products.js';
+---
+<Base title="Products" description="The complete Nutrycs® enzyme portfolio by Umycs, with application, activity and pack sizes.">
+  <div class="page-head"><div class="wrap">
+    <p class="eyebrow">Nutrycs® portfolio</p>
+    <h1>Products</h1>
+    <p>Search the full portfolio or filter by industry. Open a product for its full specification, or ask us for a datasheet.</p>
+  </div></div>
+  <section class="wrap" style="padding-bottom:72px">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Search by product, application or enzyme…" aria-label="Search products" />
+      <select id="ind" aria-label="Filter by industry">
+        <option value="">All industries</option>
+        {industries.map((i) => <option value={i.name}>{i.name}</option>)}
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Product</th><th>Industry</th><th>Application</th><th>Description</th><th>Physical form</th><th>Activity</th><th>Pack size (kg)</th></tr></thead>
+        <tbody id="rows">
+          {products.map((p) => (
+            <tr data-industry={p.industry} data-text={[p.name, p.application, p.description, p.type, p.industry].join(' ').toLowerCase()}>
+              <td><a href={`/products/${p.slug}/`}>{p.name}</a></td>
+              <td>{p.industry}</td>
+              <td>{p.application}</td>
+              <td>{p.description}</td>
+              <td>{p.form}</td>
+              <td>{p.activity}</td>
+              <td>{p.packSize}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p id="empty" class="empty" hidden>No products match your search.</p>
+    </div>
+    <p class="note"><span id="count">{products.length}</span> products shown. All Nutrycs® products are manufactured under certified quality (ISO 9001) and food safety (FSSC 22000 or IFS) management systems, reviewed in regular audits.</p>
+  </section>
+  <script>
+    const q = document.getElementById('q') as HTMLInputElement;
+    const ind = document.getElementById('ind') as HTMLSelectElement;
+    const rows = [...document.querySelectorAll<HTMLTableRowElement>('#rows tr')];
+    const params = new URLSearchParams(location.search);
+    if (params.get('industry')) ind.value = params.get('industry')!;
+    function apply() {
+      const term = q.value.trim().toLowerCase();
+      let n = 0;
+      for (const r of rows) {
+        const show = (!ind.value || r.dataset.industry === ind.value) && (!term || r.dataset.text!.includes(term));
+        r.hidden = !show;
+        if (show) n++;
+      }
+      document.getElementById('count')!.textContent = String(n);
+      document.getElementById('empty')!.hidden = n > 0;
+    }
+    q.addEventListener('input', apply);
+    ind.addEventListener('change', apply);
+    apply();
+  </script>
+</Base>

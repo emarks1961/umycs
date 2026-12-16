@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { industries, products, INDUSTRY_TEXT, INDUSTRY_IMAGE } from '../lib/products.js';
+const chain = [
+  { key: 'rd', title: 'R&D', text: 'Discovery, engineering, strain and process development' },
+  { key: 'production', title: 'Production', text: 'Scale-up and production' },
+  { key: 'portfolio', title: 'Portfolio', text: 'Product management, innovation and strategic sourcing' },
+  { key: 'operations', title: 'Operations', text: 'Supply chain, regulatory, quality, blending and packing' },
+  { key: 'applications', title: 'Applications', text: 'Application management and technical support' },
+  { key: 'sales', title: 'Sales', text: 'Business development and marketing' },
+];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Enzyme solutions for food and bio-based industries</p>
+        <h1>Making a Difference Together</h1>
+        <p class="tagline">Your partner of choice for end-to-end enzyme solutions and global business expansion support.</p>
+        <a class="btn" href="/products/">Explore our products</a>
+        <a class="btn ghost" href="/contact/">Contact us</a>
+      </div>
+      <img src="/img/logo-mark.png" alt="Umycs network logo" width="256" height="256" />
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>About Umycs<span class="dot">.</span></h2>
+      <div class="grid-3">
+        <div class="card"><h3>Innovative solutions</h3><p>Umycs is a provider of innovative, end-to-end enzyme solutions and services for the Food and Bio-based industries.</p></div>
+        <div class="card"><h3>A global network</h3><p>Through a global network of partners and experts, we offer tailored segment portfolios and new product development that help customers build differentiated, profitable portfolios of their own.</p></div>
+        <div class="card"><h3>Room to expand</h3><p>We help partners and customers enter new segments and geographical markets, drawing on extensive business development and distribution experience.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt">
+    <div class="wrap">
+      <h2>End-to-end biotech network</h2>
+      <p class="lead">Umycs is the central, customer-facing hub, backed by product, application, production and R&amp;D partners along the whole value chain.</p>
+      <div class="chain" style="margin-top:32px">
+        {chain.map((s) => (
+          <div class="step">
+            <img src={`/img/chain-${s.key}.jpg`} alt="" width="88" height="88" loading="lazy" />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <h2>Industries we serve</h2>
+      <p class="lead">{products.length} Nutrycs® products across {industries.length} industries, all manufactured under certified quality (ISO 9001) and food safety (FSSC 22000 or IFS) management systems.</p>
+      <div class="grid-3" style="margin-top:32px">
+        {industries.map((ind) => (
+          <a class="card" href={`/industries/${ind.slug}/`}>
+            {INDUSTRY_IMAGE[ind.name] && <img class="thumb" src={INDUSTRY_IMAGE[ind.name]} alt="" loading="lazy" />}
+            <h3>{ind.name}</h3>
+            <p>{INDUSTRY_TEXT[ind.name] ?? ''}</p>
+            <span class="count">{ind.products.length} {ind.products.length === 1 ? "product" : "products"} →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

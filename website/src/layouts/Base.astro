@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+interface Props { title?: string; description?: string }
+const { title, description = 'Umycs is a provider of innovative, end-to-end enzyme solutions and services for the Food and Bio-based industries.' } = Astro.props;
+const fullTitle = title ? `${title} | Umycs` : 'Umycs | Making a Difference Together';
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/products/', label: 'Products' },
+  { href: '/industries/', label: 'Industries' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label="Umycs home">
+          <img src="/img/logo-mark.png" alt="" width="40" height="40" />
+          <span class="wordmark">Umycs<span class="dot">.</span></span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {nav.map((item) => (
+              <li><a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p class="wordmark small">Umycs<span class="dot">.</span></p>
+          <p>Making a Difference Together</p>
+          <p>Antwerp, Belgium · Chicago, USA</p>
+          <p><a href="mailto:info@umycs.com">info@umycs.com</a></p>
+        </div>
+        <div>
+          <p class="footer-head">Website</p>
+          <ul>
+            {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+            <li><a href="/privacy/">Privacy</a></li>
+          </ul>
+        </div>
+        <p class="disclaimer">
+          While to the best of our knowledge the information on this website is accurate, it does not constitute a guarantee or warranty of any kind and is subject to change without notice. The customer is responsible for ensuring compliance with all applicable laws, regulations and intellectual property rights, including testing the products for suitability. © {new Date().getFullYear()} Umycs BV. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

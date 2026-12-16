@@ -1,0 +1,2514 @@
+[
+ {
+  "ID": "R-0036",
+  "Industry": [
+   "Vegetable Processing"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® PEF 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 50,000 CXU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging. At 20°C declared activity is maintained for 3 months; for longer periods loss of activity may be up to 1.5% per month."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "1, 25"
+  ]
+ },
+ {
+  "ID": "R-0033",
+  "Industry": [
+   "Food & Beverage"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® INV 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 10,000 SU/g"
+  ],
+  "Shelf Life (Months)": [
+   "36"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging. At 20°C declared activity is maintained for 3 months; for longer periods loss of activity may be up to 1.5% per month."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0004",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enhancers & Modifiers"
+  ],
+  "Product name": [
+   "Nutrycs® KGL 101"
+  ],
+  "Application": [
+   "Flavour Enhancement"
+  ],
+  "Description": [
+   "Kid Goat Lipase, used in cheese-making to enhance and intensify the flavour of the cheese"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "28 UC"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Milk"
+  ],
+  "Pack Size (kg)": [
+   "1"
+  ]
+ },
+ {
+  "ID": "R-0017",
+  "Industry": [
+   "Alcohol Production"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PFS 201"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 1,600 SAPU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0066",
+  "Industry": [
+   "Sample list 2026-12"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® XF 601"
+  ],
+  "Application": [
+   "Dough Conditioning"
+  ],
+  "Description": [
+   "Fungal Xylanase"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Micro granulate"
+  ],
+  "Activity": [
+   "6,000 U/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Dry and cool (< 18°C), protected from sunlight and moisture"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0042",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAB 301"
+  ],
+  "Application": [
+   "Dough Conditioning"
+  ],
+  "Description": [
+   "Bacterial Alpha-amylase"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "min. 462 AZ/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0038",
+  "Industry": [
+   "Wine"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® TMP 124"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO (non-GMM)"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g"
+  ],
+  "Shelf Life (Months)": [
+   "36"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging. Shelf life is 3 years from date of production."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "1 kg bottles; 5 kg, 10 kg, 25 kg drums; 1,000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0016",
+  "Industry": [
+   "Brewing"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® ADCB 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 2,000 ALDC Units/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4-8 C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "None declared in product (per OenoBioTech FERMENTASE range Allergen Info Sheet)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0027",
+  "Industry": [
+   "Olive Oil"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® PEO 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO and non-Self cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 1,000 PLU/g, 10,000 CXU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1,100 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0026",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 1,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PMB 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO and non-Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0043",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 2,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® XF 201"
+  ],
+  "Application": [
+   "Dough Conditioning"
+  ],
+  "Description": [
+   "Fungal Xylanase"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "min. 2,300 IC-U/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0028",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 2,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PCC 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO and non-Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 1,000 PLU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0021",
+  "Industry": [
+   "Alcohol Production"
+  ],
+  "Sequence": 2,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® GSS 251"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 1,500 AMGU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "None declared in product (per OenoBioTech FERMENTASE range Allergen Info Sheet)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0003",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 2,
+  "Product Type": [
+   "Enhancers & Modifiers"
+  ],
+  "Product name": [
+   "Nutrycs® LAC 101"
+  ],
+  "Application": [
+   "Lactose-free"
+  ],
+  "Description": [
+   "Beta-Galactosidase, used for the production of lactose-free/reduced dairy products or the prevention of crystallization in ice cream and other dairy products"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "5,000 NLU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Vegan, Vegetarian"
+  ],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "20"
+  ]
+ },
+ {
+  "ID": "R-0015",
+  "Industry": [
+   "Brewing"
+  ],
+  "Sequence": 2,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® EYOB 151"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 75,000 CXU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10 °C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0037",
+  "Industry": [
+   "Wine"
+  ],
+  "Sequence": 2,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® TMP 123"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO (non-GMM)"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g, > 1000 PGU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging. Shelf life is 2 years from date of production."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "1 kg bottles; 5 kg, 10 kg, 25 kg drums; 1,000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0067",
+  "Industry": [
+   "Sample list 2026-12"
+  ],
+  "Sequence": 2,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® GO 601"
+  ],
+  "Application": [
+   "Dough Strengthening"
+  ],
+  "Description": [
+   "Glucose Oxidase"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Micro granulate"
+  ],
+  "Activity": [
+   "10,000 U/g"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "Dry and cool (< 18°C), protected from sunlight and moisture"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0014",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 3,
+  "Product Type": [
+   "Enhancers & Modifiers"
+  ],
+  "Product name": [
+   "Nutrycs® LAC 102"
+  ],
+  "Application": [
+   "Lactose-free"
+  ],
+  "Description": [
+   "Beta-Galactosidase, used for the production of lactose-free/reduced dairy products or the prevention of crystallization in ice cream and other dairy products"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "5,000 NLU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Vegan, Vegetarian"
+  ],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "20"
+  ]
+ },
+ {
+  "ID": "R-0044",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 3,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® XB 201"
+  ],
+  "Application": [
+   "Dough Conditioning"
+  ],
+  "Description": [
+   "Bacterial Xylanase"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "min. 500 IC-U/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0018",
+  "Industry": [
+   "Brewing"
+  ],
+  "Sequence": 3,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® CWFB 201"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 75,000 CXU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "None declared in product (per OenoBioTech FERMENTASE range Allergen Info Sheet)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0029",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 3,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PCA 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO and non-Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0022",
+  "Industry": [
+   "Alcohol Production"
+  ],
+  "Sequence": 3,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® GSS 201"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 500 AMGU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "None declared in product (per OenoBioTech FERMENTASE range Allergen Info Sheet)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0039",
+  "Industry": [
+   "Wine"
+  ],
+  "Sequence": 3,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® TMP 125"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging. Maintains maximum activity for 2 years."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "1 kg bottles (carton of 10); 25 kg drums; 1000 kg IBCs"
+  ]
+ },
+ {
+  "ID": "R-0068",
+  "Industry": [
+   "Sample list 2026-12"
+  ],
+  "Sequence": 3,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PL 601"
+  ],
+  "Application": [
+   "Dough Strengthening"
+  ],
+  "Description": [
+   "Phospholipase"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Micro granulate"
+  ],
+  "Activity": [
+   "2,600 U/g"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "Dry and cool (< 18°C), protected from sunlight and moisture"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0045",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 4,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® NC 101"
+  ],
+  "Application": [
+   "Dough Softening"
+  ],
+  "Description": [
+   "Cellulase"
+  ],
+  "GM Status": [
+   "Classical"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0069",
+  "Industry": [
+   "Sample list 2026-12"
+  ],
+  "Sequence": 4,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® TGT 601"
+  ],
+  "Application": [
+   "Dough Strengthening"
+  ],
+  "Description": [
+   "Transglutaminase"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Micro granulate"
+  ],
+  "Activity": [
+   "100 U/g"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "Dry and cool (< 18°C), protected from sunlight and moisture"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0024",
+  "Industry": [
+   "Alcohol Production"
+  ],
+  "Sequence": 4,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® ALS 201"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 12,000 TAU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "25 kg, 225 kg PE drums; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0040",
+  "Industry": [
+   "Wine"
+  ],
+  "Sequence": 4,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® TMP 126"
+  ],
+  "Application": [
+   "Clarification of white, rose and light red wines and for skin maceration of grapes"
+  ],
+  "Description": [
+   "Concentrated pectolytic enzyme, produced from a selected classical strain of Aspergillus niger"
+  ],
+  "GM Status": [
+   "Non-GMO (non-GMM)"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 550 PLU/g"
+  ],
+  "Shelf Life (Months)": [
+   "36"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging. Shelf life is 3 years from date of production."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "1 kg bottles; 5 kg, 10 kg, 25 kg drums; 1,000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0034",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 4,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PMA 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO and non-self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1,000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0019",
+  "Industry": [
+   "Brewing"
+  ],
+  "Sequence": 4,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® PWAB 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 400 AMGU/g, > 600 PLAU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0001",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 4,
+  "Product Type": [
+   "Enhancers & Modifiers"
+  ],
+  "Product name": [
+   "Nutrycs® TGT 101"
+  ],
+  "Application": [
+   "Physical Enhancement (Texturizing Agent)"
+  ],
+  "Description": [
+   "Transglutaminase, used for improving the physical properties of dairy products incl. e.g. water retention, firmness, elasticity and thermostability"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "100-120 Units/g"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Lactovegetarian"
+  ],
+  "Allergens": [
+   "Milk"
+  ],
+  "Pack Size (kg)": [
+   "1"
+  ]
+ },
+ {
+  "ID": "R-0002",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 5,
+  "Product Type": [
+   "Enhancers & Modifiers"
+  ],
+  "Product name": [
+   "Nutrycs® TGT 102"
+  ],
+  "Application": [
+   "Physical Enhancement (Texturizing Agent)"
+  ],
+  "Description": [
+   "Transglutaminase, used for improving the physical properties of dairy products incl. e.g. water retention, firmness, elasticity and thermostability"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "375 Units/g"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Lactovegetarian"
+  ],
+  "Allergens": [
+   "Milk"
+  ],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0070",
+  "Industry": [
+   "Sample list 2026-12"
+  ],
+  "Sequence": 5,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAF 601"
+  ],
+  "Application": [
+   "Fermentation"
+  ],
+  "Description": [
+   "Conc. Fungal Alpha-Amylase"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Micro granulate"
+  ],
+  "Activity": [
+   "4,000 FAU/g"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "Dry and cool (< 18°C), protected from sunlight and moisture"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0020",
+  "Industry": [
+   "Brewing"
+  ],
+  "Sequence": 5,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® EYOB 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 75,000 CXU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0025",
+  "Industry": [
+   "Alcohol Production"
+  ],
+  "Sequence": 5,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® ALS 301"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 23,000 TAU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "25 kg drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0031",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 5,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® PEA 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 800 PLU/g, 75 AMGU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging. At 20°C declared activity is maintained for 3 months; for longer periods loss of activity may be up to 1.5% per month."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0071",
+  "Industry": [
+   "Sample list 2026-12"
+  ],
+  "Sequence": 6,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAM 601"
+  ],
+  "Application": [
+   "Freshkeeping"
+  ],
+  "Description": [
+   "Maltogenic Alpha-Amylase (1G)"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Non-dusty granulate"
+  ],
+  "Activity": [
+   "10,000 U/g"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "Dry and cool (< 20°C), protected from sunlight and moisture"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0047",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 6,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® WBC 301"
+  ],
+  "Application": [
+   "Dough Softening"
+  ],
+  "Description": [
+   "Protease blend (Biscuits, Wafers,  Crackers)"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "min. 30,000 IC-U/g (NPA)"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0023",
+  "Industry": [
+   "Brewing"
+  ],
+  "Sequence": 6,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PCPB 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO and non-Self cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 100 TU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging. At 20°C declared activity is maintained for 3 months; for longer periods loss of activity may be up to 1.5% per month."
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "1 kg bottles; 5 kg, 10 kg and 25 kg PE drums"
+  ]
+ },
+ {
+  "ID": "R-0032",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 6,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® PFA 101"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0048",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 7,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® GO 301"
+  ],
+  "Application": [
+   "Dough Strengthening"
+  ],
+  "Description": [
+   "Glucose Oxidase"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder (Granular)"
+  ],
+  "Activity": [
+   "10,000 GOD-U/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0072",
+  "Industry": [
+   "Sample list 2026-12"
+  ],
+  "Sequence": 7,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAM 651"
+  ],
+  "Application": [
+   "Freshkeeping"
+  ],
+  "Description": [
+   "Maltogenic Alpha-Amylase (2G)"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "min. 4,200 MAZ/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Dry, between 0 and 25°C"
+  ],
+  "Dietary Information": [
+   "Kosher (certified); Halal (certified); Vegan; Vegetarian"
+  ],
+  "Allergens": [
+   "None declared (may contain traces of gluten)"
+  ],
+  "Pack Size (kg)": [
+   "15"
+  ]
+ },
+ {
+  "ID": "R-0005",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 7,
+  "Product Type": [
+   "Preservatives"
+  ],
+  "Product name": [
+   "Nutrycs® NAT 101"
+  ],
+  "Application": [
+   "Preservation"
+  ],
+  "Description": [
+   "Natamycin, used as a natural antifungal preservative.  (Inactive against bacteria.)"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "50 % ± 1%"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "< 20°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Lactovegetarian"
+  ],
+  "Allergens": [
+   "Milk"
+  ],
+  "Pack Size (kg)": [
+   "0.5"
+  ]
+ },
+ {
+  "ID": "R-0035",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 7,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PMA 201"
+  ],
+  "Application": [
+   "Write short application here"
+  ],
+  "Description": [
+   "Write short description here"
+  ],
+  "GM Status": [
+   "Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 4,000 PGU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0063",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 8,
+  "Product Type": [
+   "Enzyme complex"
+  ],
+  "Product name": [
+   "Nutrycs® PFJ 101"
+  ],
+  "Application": [
+   "Ultra-filtration flux rate improvement"
+  ],
+  "Description": [
+   "Concentrated enzymatic complex for ultra-filtration flux rate improvement"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 700 PLU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging. At 20°C declared activity is maintained for 3 months; for longer periods loss of activity may be up to 1.5% per month."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0049",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 8,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PL 301"
+  ],
+  "Application": [
+   "Dough Strengthening"
+  ],
+  "Description": [
+   "Phospholipase"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "min. 14,400 IC-KLU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0006",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 8,
+  "Product Type": [
+   "Preservatives"
+  ],
+  "Product name": [
+   "Nutrycs® NIS 101"
+  ],
+  "Application": [
+   "Preservation"
+  ],
+  "Description": [
+   "Nisin, used as a natural antibacterial preservative.  (Inactive against gram-negative bacteria, yeasts and moulds.)"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "10,000,000 IU/g (on wet basis)"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Vegan, Vegetarian"
+  ],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "25"
+  ]
+ },
+ {
+  "ID": "R-0007",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 9,
+  "Product Type": [
+   "Preservatives"
+  ],
+  "Product name": [
+   "Nutrycs® LYS 101"
+  ],
+  "Application": [
+   "Preservation"
+  ],
+  "Description": [
+   "Lysozyme, used as a natural antibacterial preservative.  (Inactive against gram-negative bacteria, yeasts and moulds.)"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder (Crystalline)"
+  ],
+  "Activity": [
+   "35,000 FIP Units/mg"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "< 20°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Ovovegetarian"
+  ],
+  "Allergens": [
+   "Egg"
+  ],
+  "Pack Size (kg)": [
+   "0.5, 20"
+  ]
+ },
+ {
+  "ID": "R-0050",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 9,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® TGT 302"
+  ],
+  "Application": [
+   "Dough Strengthening"
+  ],
+  "Description": [
+   "Transglutaminase"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "60-80 Units/g"
+  ],
+  "Shelf Life (Months)": [
+   "18"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0064",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 9,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® GCA 201"
+  ],
+  "Application": [
+   "Starch removal in apple & pear juice"
+  ],
+  "Description": [
+   "Glucoamylase & acid amylase for fruit juice processing"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 500 AMGU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original unopened packaging. Shelf life is 24 months from date of manufacture."
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1,125 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0008",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 10,
+  "Product Type": [
+   "Coagulants"
+  ],
+  "Product name": [
+   "Nutrycs® CHY 101"
+  ],
+  "Application": [
+   "Coagulation"
+  ],
+  "Description": [
+   "Microbial Chymosin, used to bring about the curd formation in cheese-making"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "1,800 ± 5% IMCU/g (according to standard IDF 157)"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Vegan, Vegetarian"
+  ],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "0.5"
+  ]
+ },
+ {
+  "ID": "R-0065",
+  "Industry": [
+   "Fruit Juice"
+  ],
+  "Sequence": 10,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® PPH 201"
+  ],
+  "Application": [
+   "Fruit juice clarification; fruit & vegetable maceration"
+  ],
+  "Description": [
+   "Concentrated acid protease for fruit juice & vegetable application"
+  ],
+  "GM Status": [
+   "Non-GMO and non-Self-cloned"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "> 1,600 SAPU/g"
+  ],
+  "Shelf Life (Months)": [],
+  "Storage Conditions": [
+   "Refrigerated 4–10°C, in original packaging"
+  ],
+  "Dietary Information": [
+   "Vegan; Non-GMO; BSE-free (animal material free); not irradiated; antibiotic-free"
+  ],
+  "Allergens": [
+   "None declared in product (per OenoBioTech NATURASE range Allergen Info Sheet, 21.05.2026)"
+  ],
+  "Pack Size (kg)": [
+   "25 kg PE drum; 1000 kg IBC"
+  ]
+ },
+ {
+  "ID": "R-0051",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 10,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AG 301"
+  ],
+  "Application": [
+   "Fermentation"
+  ],
+  "Description": [
+   "Amyloglucosidase"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Granulate"
+  ],
+  "Activity": [
+   "min. 3,300 AGU-U/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0009",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 11,
+  "Product Type": [
+   "Coagulants"
+  ],
+  "Product name": [
+   "Nutrycs® CHY 102"
+  ],
+  "Application": [
+   "Coagulation"
+  ],
+  "Description": [
+   "Microbial Chymosin, used to bring about the curd formation in cheese-making"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "600 ± 5% IMCU/g (according to standard FIL 157)"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Kosher, Halal, Vegan, Vegetarian"
+  ],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "20"
+  ]
+ },
+ {
+  "ID": "R-0052",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 11,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAF 301"
+  ],
+  "Application": [
+   "Fermentation"
+  ],
+  "Description": [
+   "Fungal Alpha-amylase"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "100,000 IC-U/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0053",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 12,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAF 302"
+  ],
+  "Application": [
+   "Fermentation"
+  ],
+  "Description": [
+   "Fungal Alpha-amylase (Concentrated)"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder"
+  ],
+  "Activity": [
+   "140,000 IC-U/g (4,000 FAU/g)"
+  ],
+  "Shelf Life (Months)": [
+   "18"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0010",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 12,
+  "Product Type": [
+   "Coagulants"
+  ],
+  "Product name": [
+   "Nutrycs® ARE 101"
+  ],
+  "Application": [
+   "Coagulation"
+  ],
+  "Description": [
+   "Animal Rennet (90/10), used to bring about the curd formation in cheese-making"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Powder (Granular)"
+  ],
+  "Activity": [
+   "200 ± 5% IMCU/mL (according to standard IDF 157)"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "0.5, 20"
+  ]
+ },
+ {
+  "ID": "R-0011",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 13,
+  "Product Type": [
+   "Coagulants"
+  ],
+  "Product name": [
+   "Nutrycs® ARE 102"
+  ],
+  "Application": [
+   "Coagulation"
+  ],
+  "Description": [
+   "Animal Rennet (90/10, sodium benzoate-free), used to bring about the curd formation in cheese-making"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "200 ± 5% IMCU/mL (according to standard IDF 157)"
+  ],
+  "Shelf Life (Months)": [
+   "6"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "0.5, 20"
+  ]
+ },
+ {
+  "ID": "R-0054",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 13,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAM 301"
+  ],
+  "Application": [
+   "Freshkeeping"
+  ],
+  "Description": [
+   "Maltogenic Alpha-amylase (1st Generation)"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder (Granular)"
+  ],
+  "Activity": [
+   "10,000 MANU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0055",
+  "Industry": [
+   "Baking"
+  ],
+  "Sequence": 14,
+  "Product Type": [
+   "Enzyme"
+  ],
+  "Product name": [
+   "Nutrycs® AAM 351"
+  ],
+  "Application": [
+   "Freshkeeping"
+  ],
+  "Description": [
+   "Maltogenic Alpha-amylase (2nd Generation)"
+  ],
+  "GM Status": [
+   "GMO"
+  ],
+  "Physical form": [
+   "Powder (Granular)"
+  ],
+  "Activity": [
+   "min. 10,000 MANU/g"
+  ],
+  "Shelf Life (Months)": [
+   "24"
+  ],
+  "Storage Conditions": [
+   "Cool (max. 20°C), dry, protected from sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [
+   "Cereals containing gluten (wheat flour)"
+  ],
+  "Pack Size (kg)": [
+   "20, 1000"
+  ]
+ },
+ {
+  "ID": "R-0012",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 14,
+  "Product Type": [
+   "Coagulants"
+  ],
+  "Product name": [
+   "Nutrycs® ARE 103"
+  ],
+  "Application": [
+   "Coagulation"
+  ],
+  "Description": [
+   "Animal Rennet (92/8), used to bring about the curd formation in cheese-making"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "200 ± 5% IMCU/mL (according to standard IDF 157)"
+  ],
+  "Shelf Life (Months)": [
+   "9"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [
+   "Halal"
+  ],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "0.5, 20"
+  ]
+ },
+ {
+  "ID": "R-0013",
+  "Industry": [
+   "Dairy"
+  ],
+  "Sequence": 15,
+  "Product Type": [
+   "Coagulants"
+  ],
+  "Product name": [
+   "Nutrycs® ARE 104"
+  ],
+  "Application": [
+   "Coagulation"
+  ],
+  "Description": [
+   "Animal Rennet (80/20), used to bring about the curd formation in cheese-making"
+  ],
+  "GM Status": [
+   "Non-GMO"
+  ],
+  "Physical form": [
+   "Liquid"
+  ],
+  "Activity": [
+   "200 ± 5% IMCU/mL (according to standard IDF 157)"
+  ],
+  "Shelf Life (Months)": [
+   "12"
+  ],
+  "Storage Conditions": [
+   "4-8°C,  dry,    protected from    sunlight"
+  ],
+  "Dietary Information": [],
+  "Allergens": [],
+  "Pack Size (kg)": [
+   "0.5, 20"
+  ]
+ }
+]

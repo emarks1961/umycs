@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import { industries, INDUSTRY_TEXT } from '../../lib/products.js';
+export function getStaticPaths() {
+  return industries.map((ind) => ({ params: { slug: ind.slug }, props: { ind } }));
+}
+const { ind } = Astro.props;
+const groups = [...new Set(ind.products.map((p) => p.application || 'Other'))];
+---
+<Base title={`${ind.name} portfolio`} description={INDUSTRY_TEXT[ind.name]}>
+  <div class="page-head"><div class="wrap">
+    <p class="crumbs"><a href="/industries/">Industries</a></p>
+    <h1>{ind.name} portfolio</h1>
+    <p>{INDUSTRY_TEXT[ind.name]}</p>
+  </div></div>
+  <section class="wrap" style="padding:32px 24px 72px">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Application</th><th>Product</th><th>Description</th><th>GM status</th><th>Physical form</th><th>Activity</th><th>Pack size (kg)</th></tr></thead>
+        <tbody>
+          {groups.flatMap((g) => ind.products.filter((p) => (p.application || 'Other') === g).map((p) => (
+            <tr>
+              <td>{p.application}</td>
+              <td><a href={`/products/${p.slug}/`}>{p.name}</a></td>
+              <td>{p.description}</td>
+              <td>{p.gmStatus}</td>
+              <td>{p.form}</td>
+              <td>{p.activity}</td>
+              <td>{p.packSize}</td>
+            </tr>
+          )))}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">All Nutrycs® products are manufactured under certified quality (ISO 9001) and food safety (FSSC 22000 or IFS) management systems, reviewed in regular audits.</p>
+    <p><a class="btn" href="/contact/">Ask about this portfolio</a></p>
+  </section>
+</Base>

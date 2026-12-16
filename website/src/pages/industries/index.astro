@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import { industries, INDUSTRY_TEXT, INDUSTRY_IMAGE } from '../../lib/products.js';
+---
+<Base title="Industries" description="Nutrycs® enzyme solutions for baking, dairy, brewing, wine, fruit juice, alcohol and more.">
+  <div class="page-head"><div class="wrap">
+    <h1>Industries</h1>
+    <p>Tailored segment portfolios, developed and supported together with our application partners.</p>
+  </div></div>
+  <section class="block"><div class="wrap grid-3">
+    {industries.map((ind) => (
+      <a class="card" href={`/industries/${ind.slug}/`}>
+        {INDUSTRY_IMAGE[ind.name] && <img class="thumb" src={INDUSTRY_IMAGE[ind.name]} alt="" loading="lazy" />}
+        <h3>{ind.name}</h3>
+        <p>{INDUSTRY_TEXT[ind.name] ?? ''}</p>
+        <span class="count">{ind.products.length} {ind.products.length === 1 ? "product" : "products"} →</span>
+      </a>
+    ))}
+  </div></section>
+</Base>

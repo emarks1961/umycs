@@ -1,0 +1,16 @@
+{
+  "name": "umycs-website",
+  "version": "1.0.0",
+  "description": "www.umycs.com, built with Astro and hosted on Netlify",
+  "scripts": {
+    "fetch-data": "node scripts/fetch-portfolio.mjs",
+    "dev": "astro dev",
+    "build": "node scripts/fetch-portfolio.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "private": true,
+  "type": "module"
+}
