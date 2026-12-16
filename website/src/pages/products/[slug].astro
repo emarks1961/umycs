@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import { products } from '../../lib/products.js';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const rows = [
+  ['Product ID', p.id],
+  ['Product type', p.type],
+  ['Industry', p.industry],
+  ['Application', p.application],
+  ['Description', p.description],
+  ['Activity', p.activity],
+  ['Physical form', p.form],
+  ['GM status', p.gmStatus],
+  ['Shelf life', p.shelfLife && `${p.shelfLife} months`],
+  ['Storage conditions', p.storage],
+  ['Dietary information', p.dietary],
+  ['Allergens', p.allergens],
+  ['Pack size (kg)', p.packSize],
+].filter(([, v]) => v);
+const related = products.filter((o) => o.industry === p.industry && o.slug !== p.slug).slice(0, 6);
+const subject = encodeURIComponent(`Datasheet request: ${p.name}`);
+---
+<Base title={p.name} description={`${p.name}: ${p.description || p.type} for ${p.industry}.`}>
+  <div class="page-head"><div class="wrap">
+    <p class="crumbs"><a href="/products/">Products</a> / <a href={`/industries/${p.industrySlug}/`}>{p.industry}</a></p>
+    <h1>{p.name}</h1>
+    <p>{p.description || p.type}</p>
+  </div></div>
+  <div class="wrap detail-grid">
+    <dl class="spec">
+      {rows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+    </dl>
+    <aside class="aside">
+      <h3>Interested in {p.name}?</h3>
+      <p>Ask us for the technical product datasheet, safety data sheet or a sample.</p>
+      <p><a class="btn" href={`/contact/?product=${encodeURIComponent(p.name)}`}>Request information</a></p>
+      <p class="note">Or email <a href={`mailto:info@umycs.com?subject=${subject}`}>info@umycs.com</a></p>
+      {related.length > 0 && (
+        <>
+          <h3 style="margin-top:24px">More for {p.industry}</h3>
+          <ul>{related.map((o) => <li><a href={`/products/${o.slug}/`}>{o.name}</a></li>)}</ul>
+        </>
+      )}
+    </aside>
+  </div>
+</Base>

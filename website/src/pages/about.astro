@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+const partners = [
+  { where: 'Antwerp, Belgium', role: 'Umycs headquarters', color: '#d7141a' },
+  { where: 'Chicago, USA', role: 'Umycs North America', color: '#d7141a' },
+  { where: 'France', role: 'Application partner', color: '#f2b705' },
+  { where: 'Denmark', role: 'Application partner', color: '#f2b705' },
+  { where: 'Spain', role: 'Application partner', color: '#f2b705' },
+  { where: 'Germany', role: 'Application partner', color: '#f2b705' },
+  { where: 'Germany', role: 'R&D partner', color: '#9ccc65' },
+];
+---
+<Base title="About" description="Umycs: end-to-end enzyme solutions delivered through a global network of partners.">
+  <div class="page-head"><div class="wrap">
+    <p class="eyebrow">About Umycs<span class="dot">.</span></p>
+    <h1>Making a Difference Together</h1>
+    <p>Your partner of choice for end-to-end enzyme solutions and global business expansion support.</p>
+  </div></div>
+  <section class="block"><div class="wrap grid-3">
+    <div class="card"><h3>What we do</h3><p>Umycs provides innovative, end-to-end enzyme solutions and services for the Food and Bio-based industries, sold under the Nutrycs® brand.</p></div>
+    <div class="card"><h3>How we work</h3><p>As the central customer-facing hub we combine R&amp;D, production, portfolio management, operations, application support and sales from a network of expert partners.</p></div>
+    <div class="card"><h3>Joint sourcing</h3><p>By consolidating volumes from different supply and application partners we increase buying power, in terms of both pricing and access.</p></div>
+  </div></section>
+  <section class="block alt"><div class="wrap">
+    <h2>Delivering value through a global network</h2>
+    <ul class="partners">
+      {partners.map((p) => (
+        <li><strong><span class="legend-dot" style={`background:${p.color}`}></span>{p.role}</strong>{p.where}</li>
+      ))}
+    </ul>
+  </div></section>
+  <section class="block"><div class="wrap">
+    <h2>Quality</h2>
+    <p class="lead">All Nutrycs® products are manufactured under certified quality (ISO 9001) and food safety (FSSC 22000 or IFS) management systems, which are reviewed in regular audits.</p>
+    <p><a class="btn" href="/contact/">Get in touch</a></p>
+  </div></section>
+</Base>
