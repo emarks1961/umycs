@@ -36,6 +36,11 @@ export function quoteTable(products, prices, catalog) {
     '<p style="font-size:12px;color:#555">Prices in EUR per kg, excluding VAT and shipping. Valid for 30 days.</p>';
 }
 
+export function quoteNote(missingPrices = []) {
+  return '<p>Please find our quotation attached (Word document).</p>' + (missingPrices.length
+    ? `<p style="background:#fff3cd;padding:6px">[Reviewer: no price in the PDM for ${esc(missingPrices.join(', '))}. Fill it in the attached quotation or leave "to be confirmed".]</p>` : '');
+}
+
 export function sampleTable(products) {
   const rows = products.map((name) => `<tr><td>${esc(name)}</td><td>${SAMPLE_SIZE}</td></tr>`).join('');
   return '<p><b>Samples</b></p>' +
