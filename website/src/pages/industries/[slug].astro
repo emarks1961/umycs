@@ -15,18 +15,18 @@ const groups = [...new Set(ind.products.map((p) => p.application || 'Other'))];
   </div></div>
   <section class="wrap" style="padding:32px 24px 72px">
     <div class="table-wrap">
-      <table>
+      <table class="stack">
         <thead><tr><th>Application</th><th>Product</th><th>Description</th><th>GM status</th><th>Physical form</th><th>Activity</th><th>Pack size (kg)</th></tr></thead>
         <tbody>
           {groups.flatMap((g) => ind.products.filter((p) => (p.application || 'Other') === g).map((p) => (
             <tr>
-              <td>{p.application}</td>
-              <td><a href={`/products/${p.slug}/`}>{p.name}</a></td>
-              <td>{p.description}</td>
-              <td>{p.gmStatus}</td>
-              <td>{p.form}</td>
-              <td>{p.activity}</td>
-              <td>{p.packSize}</td>
+              <td data-label="Application">{p.application}</td>
+              <td data-label="Product"><a href={`/products/${p.slug}/`}>{p.name}</a></td>
+              <td data-label="Description">{p.description}</td>
+              <td data-label="GM status">{p.gmStatus}</td>
+              <td data-label="Physical form">{p.form}</td>
+              <td data-label="Activity">{p.activity}</td>
+              <td data-label="Pack size (kg)">{p.packSize}</td>
             </tr>
           )))}
         </tbody>

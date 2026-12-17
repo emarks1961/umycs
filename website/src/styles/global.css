@@ -77,7 +77,7 @@ td a { font-weight: 600; }
 .spec { display: grid; grid-template-columns: 220px 1fr; border-top: 1px solid var(--line); margin: 0; }
 .spec dt, .spec dd { padding: 12px 0; border-bottom: 1px solid var(--line); margin: 0; }
 .spec dt { color: var(--muted); font-weight: 500; }
-.detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; padding: 40px 0 72px; }
+.detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 48px; padding-top: 40px; padding-bottom: 72px; }
 .aside { background: var(--soft); border-radius: var(--radius); padding: 24px; align-self: start; }
 .tag { display: inline-block; font-size: .8rem; padding: 3px 10px; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); margin-right: 6px; }
 .crumbs { font-size: .9rem; color: var(--muted); margin-bottom: 12px; }
@@ -110,4 +110,19 @@ form.contact .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .partners, form.contact .row { grid-template-columns: 1fr; }
   .header-inner { height: auto; padding-top: 12px; padding-bottom: 12px; flex-wrap: wrap; }
   nav a { padding: 6px 8px; }
+}
+
+/* Phones: show table rows as stacked cards instead of a wide, sideways-scrolling table */
+@media (max-width: 640px) {
+  .table-wrap:has(table.stack) { border: 0; border-radius: 0; overflow: visible; }
+  table.stack thead, table.stack tr[hidden] { display: none; }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack tr { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; }
+  table.stack td { border: 0; padding: 3px 0; display: grid; grid-template-columns: 9.5em 1fr; gap: 8px; overflow-wrap: anywhere; }
+  table.stack td::before { content: attr(data-label); color: var(--muted); font-size: .85rem; }
+  table.stack td:empty { display: none; }
+  table.stack td:has(> a) { grid-template-columns: 1fr; font-size: 1.05rem; padding-bottom: 6px; }
+  table.stack td:has(> a)::before { content: none; }
+  .wrap { padding-left: 18px; padding-right: 18px; }
+  section.wrap[style] { padding-left: 18px !important; padding-right: 18px !important; }
 }
