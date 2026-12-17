@@ -44,6 +44,7 @@ test('draft note lists what the reviewer still has to do', async () => {
   const n = draftNote({ webLink: 'https://outlook/x', mailbox: 'info@umycs.com', attached: 1, missingPrices: ['B'], missingSheets: [] });
   assert.match(n.note, /info@umycs\.com > Drafts with 1 datasheet/);
   assert.match(n.note, /fill in prices for B/);
+  assert.equal(n.webLink, 'https://outlook.office.com/mail/info@umycs.com/drafts');
   const m = teamsMessage(fields({ name: 'Jo', email: 'jo@x.example' }), BASES.EU, 'ok', n);
   assert.equal(m.attachments[0].content.actions[0].title, 'Review draft reply');
   assert.equal(draftNote(null), null);

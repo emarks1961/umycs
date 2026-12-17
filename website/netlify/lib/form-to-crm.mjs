@@ -107,7 +107,10 @@ export function draftNote(d) {
     d.missingSheets?.length ? `attach datasheets for ${d.missingSheets.join(', ')}` : '',
   ].filter(Boolean);
   return {
-    webLink: d.webLink,
+    // Graph's webLink opens the item in the signed-in user's own mailbox, so a draft in a
+    // shared mailbox shows "moved or deleted". Link to the shared mailbox's Drafts folder instead.
+    webLink: `https://outlook.office.com/mail/${d.mailbox}/drafts`,
+    draftLink: d.webLink,
     note: `Draft reply ready in ${d.mailbox} > Drafts${d.attached ? ` with ${d.attached} datasheet(s)` : ''}. ` +
       `Please review and send it${todo.length ? `; still to do: ${todo.join('; ')}` : ''}.`,
   };
