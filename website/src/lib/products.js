@@ -1,4 +1,4 @@
-import raw from '../data/portfolio.raw.json';
+import raw from '../data/portfolio.raw.json' with { type: 'json' };
 
 // Industries that exist in the PDM for internal use and are never shown on the site.
 const HIDDEN_INDUSTRY = /^sample list/i;

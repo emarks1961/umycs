@@ -67,7 +67,7 @@ export function interactionRow(f, createdAt, submissionId) {
 }
 
 /** Message for a Teams "Workflows" webhook (Post to a channel when a webhook request is received). */
-export function teamsMessage(f, base, outcome) {
+export function teamsMessage(f, base, outcome, draft = null) {
   const facts = [
     ['Name', f.name], ['Company', f.company], ['Email', f.email], ['Country', f.country],
     ['Requested', f.request || '-'], ['Products', f.product || '-'],
@@ -78,6 +78,7 @@ export function teamsMessage(f, base, outcome) {
   ];
   if (f.message) body.push({ type: 'TextBlock', text: f.message.slice(0, 1500), wrap: true });
   body.push({ type: 'TextBlock', isSubtle: true, size: 'Small', wrap: true, text: outcome });
+  if (draft) body.push({ type: 'TextBlock', wrap: true, weight: 'Bolder', text: draft.note });
   return {
     type: 'message',
     attachments: [{
@@ -88,10 +89,26 @@ export function teamsMessage(f, base, outcome) {
         version: '1.4',
         body,
         actions: [
+          ...(draft?.webLink ? [{ type: 'Action.OpenUrl', title: 'Review draft reply', url: draft.webLink }] : []),
           { type: 'Action.OpenUrl', title: `Open ${base.label}`, url: base.url },
-          ...(f.email ? [{ type: 'Action.OpenUrl', title: 'Reply by email', url: `mailto:${f.email}?subject=${encodeURIComponent('Your request to Umycs')}` }] : []),
+          ...(!draft?.webLink && f.email ? [{ type: 'Action.OpenUrl', title: 'Reply by email', url: `mailto:${f.email}?subject=${encodeURIComponent('Your request to Umycs')}` }] : []),
         ],
       },
     }],
+  };
+}
+
+/** One line for the Teams card about the proposed reply. */
+export function draftNote(d) {
+  if (!d) return null;
+  if (d.error) return { note: `No draft reply could be prepared (${d.error.slice(0, 120)}). Please answer by hand.` };
+  const todo = [
+    d.missingPrices?.length ? `fill in prices for ${d.missingPrices.join(', ')}` : '',
+    d.missingSheets?.length ? `attach datasheets for ${d.missingSheets.join(', ')}` : '',
+  ].filter(Boolean);
+  return {
+    webLink: d.webLink,
+    note: `Draft reply ready in ${d.mailbox} > Drafts${d.attached ? ` with ${d.attached} datasheet(s)` : ''}. ` +
+      `Please review and send it${todo.length ? `; still to do: ${todo.join('; ')}` : ''}.`,
   };
 }
