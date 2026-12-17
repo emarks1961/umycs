@@ -1,0 +1,97 @@
+// Pure helpers for the website contact form -> CRM routing (used by netlify/functions/submission-created.mjs).
+import { FREEMAIL, domainOf, localStamp } from './email-crm-match.mjs';
+
+// Requests from these countries go to the CRM USA base and the Umycs USA team; everything else to CRM & Sales.
+const USA_COUNTRIES = new Set(['united states', 'united states of america', 'usa', 'us', 'u.s.', 'u.s.a.', 'america', 'canada', 'ca']);
+
+export const BASES = {
+  USA: {
+    label: 'CRM USA',
+    tokenVar: 'SEATABLE_TOKEN_USA',
+    teamsVar: 'TEAMS_WEBHOOK_USA',
+    url: 'https://cloud.seatable.io/workspace/120458/dtable/CRM%20USA/',
+  },
+  EU: {
+    label: 'CRM & Sales',
+    tokenVar: 'SEATABLE_TOKEN_EU',
+    teamsVar: 'TEAMS_WEBHOOK_EU',
+    url: 'https://cloud.seatable.io/workspace/120405/dtable/CRM%20%26%20Sales/',
+  },
+};
+
+export const regionFor = (country) => (USA_COUNTRIES.has(String(country || '').trim().toLowerCase()) ? 'USA' : 'EU');
+
+/** Company domain of the sender, or '' for free-mail addresses (gmail, outlook, ...). */
+export function companyDomain(email) {
+  const d = domainOf(email);
+  return d && !FREEMAIL.has(d) ? d : '';
+}
+
+export const sqlText = (s) => String(s ?? '').replace(/'/g, "''");
+
+const clean = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+
+/** Normalised submission fields. */
+export function fields(data = {}) {
+  return {
+    name: clean(data.name),
+    company: clean(data.company),
+    email: clean(data.email).toLowerCase(),
+    country: clean(data.country),
+    product: clean(data.product),
+    request: clean(data.request),
+    message: String(data.message ?? '').trim(),
+  };
+}
+
+export function interactionRow(f, createdAt, submissionId) {
+  const subject = `Website request${f.request ? ` (${f.request})` : ''}${f.product ? `: ${f.product}` : ''}`;
+  const summary = f.message || `Requested: ${f.request || '-'}${f.product ? ` for ${f.product}` : ''}`;
+  const followUp = new Date(Date.parse(createdAt || '') || Date.now());
+  followUp.setUTCDate(followUp.getUTCDate() + 2);
+  return {
+    Type: 'Web request',
+    'Date and time': localStamp(createdAt || new Date().toISOString()),
+    'Follow-up date': followUp.toISOString().slice(0, 10),
+    Subject: subject.slice(0, 250),
+    Summary: summary.slice(0, 5000),
+    Notes: [
+      `From: ${f.name} (${f.email})`,
+      `Company: ${f.company}`,
+      `Country: ${f.country}`,
+      `Requested: ${f.request}`,
+      `Products: ${f.product}`,
+      `Netlify submission: ${submissionId || ''}`,
+    ].join('\n'),
+  };
+}
+
+/** Message for a Teams "Workflows" webhook (Post to a channel when a webhook request is received). */
+export function teamsMessage(f, base, outcome) {
+  const facts = [
+    ['Name', f.name], ['Company', f.company], ['Email', f.email], ['Country', f.country],
+    ['Requested', f.request || '-'], ['Products', f.product || '-'],
+  ].map(([title, value]) => ({ title, value: value || '-' }));
+  const body = [
+    { type: 'TextBlock', size: 'Medium', weight: 'Bolder', text: `New website request from ${f.company || f.name}`, wrap: true },
+    { type: 'FactSet', facts },
+  ];
+  if (f.message) body.push({ type: 'TextBlock', text: f.message.slice(0, 1500), wrap: true });
+  body.push({ type: 'TextBlock', isSubtle: true, size: 'Small', wrap: true, text: outcome });
+  return {
+    type: 'message',
+    attachments: [{
+      contentType: 'application/vnd.microsoft.card.adaptive',
+      content: {
+        $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
+        type: 'AdaptiveCard',
+        version: '1.4',
+        body,
+        actions: [
+          { type: 'Action.OpenUrl', title: `Open ${base.label}`, url: base.url },
+          ...(f.email ? [{ type: 'Action.OpenUrl', title: 'Reply by email', url: `mailto:${f.email}?subject=${encodeURIComponent('Your request to Umycs')}` }] : []),
+        ],
+      },
+    }],
+  };
+}

@@ -91,7 +91,7 @@ form.contact { display: grid; gap: 16px; max-width: 640px; }
 form.contact label { display: grid; gap: 6px; font-weight: 500; }
 form.contact .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .hidden { display: none; }
-form.contact input, form.contact textarea { width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; }
+form.contact input, form.contact select, form.contact textarea { width: 100%; max-width: 100%; box-sizing: border-box; min-width: 0; }
 form.contact .row > label { min-width: 0; }
 form.contact .opt { font-weight: 400; color: var(--muted); font-size: .9em; }
 form.contact textarea { resize: vertical; }

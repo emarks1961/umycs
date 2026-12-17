@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { industries } from '../lib/products.js';
+import { countries } from '../lib/countries.js';
 const requestTypes = ['More information', 'Product samples', 'A quotation'];
 ---
 <Base title="Contact" description="Contact Umycs about Nutrycs® enzyme solutions, datasheets, samples and quotations.">
@@ -20,7 +21,12 @@ const requestTypes = ['More information', 'Product samples', 'A quotation'];
       </div>
       <div class="row">
         <label>Email <input type="email" name="email" required autocomplete="email" /></label>
-        <label>Country <input name="country" autocomplete="country-name" /></label>
+        <label>Country
+          <select name="country" required autocomplete="country-name">
+            <option value="">Choose your country</option>
+            {countries.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </label>
       </div>
 
       <fieldset class="pick">
