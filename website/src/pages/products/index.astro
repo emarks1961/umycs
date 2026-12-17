@@ -17,18 +17,18 @@ import { products, industries } from '../../lib/products.js';
       </select>
     </div>
     <div class="table-wrap">
-      <table>
+      <table class="stack">
         <thead><tr><th>Product</th><th>Industry</th><th>Application</th><th>Description</th><th>Physical form</th><th>Activity</th><th>Pack size (kg)</th></tr></thead>
         <tbody id="rows">
           {products.map((p) => (
             <tr data-industry={p.industry} data-text={[p.name, p.application, p.description, p.type, p.industry].join(' ').toLowerCase()}>
-              <td><a href={`/products/${p.slug}/`}>{p.name}</a></td>
-              <td>{p.industry}</td>
-              <td>{p.application}</td>
-              <td>{p.description}</td>
-              <td>{p.form}</td>
-              <td>{p.activity}</td>
-              <td>{p.packSize}</td>
+              <td data-label="Product"><a href={`/products/${p.slug}/`}>{p.name}</a></td>
+              <td data-label="Industry">{p.industry}</td>
+              <td data-label="Application">{p.application}</td>
+              <td data-label="Description">{p.description}</td>
+              <td data-label="Physical form">{p.form}</td>
+              <td data-label="Activity">{p.activity}</td>
+              <td data-label="Pack size (kg)">{p.packSize}</td>
             </tr>
           ))}
         </tbody>
