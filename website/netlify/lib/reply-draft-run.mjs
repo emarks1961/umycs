@@ -11,9 +11,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { products as catalog } from '../../src/lib/products.js';
 import {
-  wants, splitProducts, nameKey, quoteTable, sampleTable, SYSTEM_PROMPT, userPrompt,
+  wants, splitProducts, nameKey, priceFor, quoteTable, quoteNote, sampleTable, SYSTEM_PROMPT, userPrompt,
   fallbackCover, emailHtml, subjectFor,
 } from './reply-draft.mjs';
+import { quotationData, renderQuotation, fileNameFor } from './quotation.mjs';
 
 const env = (k, d) => process.env[k] ?? d;
 const server = () => env('SEATABLE_SERVER_URL', 'https://cloud.seatable.io').replace(/\/$/, '');
@@ -110,7 +111,19 @@ export async function createReplyDraft(f) {
 
   const sections = [];
   if (w.samples && products.length) sections.push(sampleTable(products));
-  if (w.quote && products.length) sections.push(quoteTable(products, prices, catalog));
+  const attachments = sheets.attachments.map((a) => ({ name: a.name, contentType: 'application/pdf', contentBytes: a.contentBytes }));
+  if (w.quote && products.length) {
+    // The quotation goes out as a Word file from the Umycs template, so the team can adjust it before sending.
+    try {
+      const docx = renderQuotation(quotationData(f, products, prices, catalog));
+      attachments.unshift({ name: fileNameFor(f), contentBytes: docx.toString('base64'),
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      sections.push(quoteNote(products.filter((p) => !priceFor(p, prices))));
+    } catch (e) {
+      console.error('Quotation document failed, using a table in the email:', e.message);
+      sections.push(quoteTable(products, prices, catalog));
+    }
+  }
   const html = emailHtml(f, cover, sections, sheets.missing);
 
   const mailbox = env('REPLY_MAILBOX', 'info@umycs.com');
@@ -122,7 +135,7 @@ export async function createReplyDraft(f) {
       subject: subjectFor(f, w),
       body: { contentType: 'HTML', content: html },
       toRecipients: [{ emailAddress: { address: f.email, name: f.name } }],
-      attachments: sheets.attachments.map((a) => ({ '@odata.type': '#microsoft.graph.fileAttachment', name: a.name, contentType: 'application/pdf', contentBytes: a.contentBytes })),
+      attachments: attachments.map((a) => ({ '@odata.type': '#microsoft.graph.fileAttachment', ...a })),
     }),
   }), 'Create draft');
 
