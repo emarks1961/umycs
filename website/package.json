@@ -6,7 +6,8 @@
     "fetch-data": "node scripts/fetch-portfolio.mjs",
     "dev": "astro dev",
     "build": "node scripts/fetch-portfolio.mjs && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test 'netlify/lib/test/*.test.mjs'"
   },
   "dependencies": {
     "astro": "^7.5.2"
