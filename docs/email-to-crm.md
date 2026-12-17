@@ -9,7 +9,7 @@ client into the **Interactions** table of the right CRM base:
 | From a client to us | Interaction "Email in" |
 | From us to a client (also when a colleague is in cc) | Interaction "Email out" |
 | Only between colleagues, newsletters, unknown senders | skipped |
-| Outlook category **Private**, or sensitivity Private / Confidential | skipped |
+| Outlook category **Private** | skipped |
 | Already logged (same Message-ID) | skipped |
 
 **Who is a known client?** A sender or recipient whose address is the `email` of a Contact, or whose domain
