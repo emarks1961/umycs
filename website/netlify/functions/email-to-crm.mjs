@@ -3,7 +3,7 @@
 // Reads Inbox and Sent Items of each mailbox in MAILBOXES through Microsoft Graph (app-only, Mail.Read),
 // keeps only emails to/from a known Contact (exact address) or Customer (domain = Company website),
 // and writes one "Email in" / "Email out" Interaction per email and base, linked to Customer and Contact.
-// Emails with the Outlook category "Private" (or sensitivity Private/Confidential) are skipped. Duplicates are skipped via the Message-ID in Notes
+// Emails with the Outlook category "Private" are skipped. Duplicates are skipped via the Message-ID in Notes
 // (stored without angle brackets, because SeaTable long text reads <...> as a link).
 //
 // Environment variables (set in Netlify > Project configuration > Environment variables):
@@ -42,7 +42,7 @@ async function graphToken() {
 
 async function listMail(token, mailbox, folder, sinceIso) {
   const dateField = folder === 'sentitems' ? 'sentDateTime' : 'receivedDateTime';
-  const sel = 'internetMessageId,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,categories,sensitivity,body';
+  const sel = 'internetMessageId,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,categories,body';
   let url = `${GRAPH}/users/${encodeURIComponent(mailbox)}/mailFolders/${folder}/messages` +
     `?$filter=${dateField} ge ${sinceIso}&$select=${sel}&$orderby=${dateField} desc&$top=50`;
   const out = [];
@@ -123,7 +123,7 @@ export default async () => {
     const mid = (m.internetMessageId || '').replace(/^<|>$/g, '');
     if (!mid || handled.has(mid)) { stats.duplicate++; continue; }
     handled.add(mid);
-    if (m.sensitivity === 'private' || m.sensitivity === 'confidential' || (m.categories || []).some((c) => c.toLowerCase() === 'private')) { stats.private++; continue; }
+    if ((m.categories || []).some((c) => c.toLowerCase() === 'private')) { stats.private++; continue; }
 
     const from = addr(m.from);
     const recipients = [...(m.toRecipients || []), ...(m.ccRecipients || [])].map(addr);
