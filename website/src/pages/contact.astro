@@ -1,15 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
-import { products } from '../lib/products.js';
+import { industries } from '../lib/products.js';
+const requestTypes = ['More information', 'Product samples', 'A quotation'];
 ---
-<Base title="Contact" description="Contact Umycs about Nutrycs® enzyme solutions, datasheets and samples.">
+<Base title="Contact" description="Contact Umycs about Nutrycs® enzyme solutions, datasheets, samples and quotations.">
   <div class="page-head"><div class="wrap">
     <h1>Contact</h1>
     <p>Questions about a product, a datasheet or a sample? Send us a message and we will get back to you.</p>
   </div></div>
-  <section class="block"><div class="wrap detail-grid" style="padding:0">
-    <form class="contact" name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company-website">
+  <section class="block"><div class="wrap detail-grid" style="padding-top:0;padding-bottom:0">
+    <form class="contact" id="contact-form" name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company-website">
       <input type="hidden" name="form-name" value="contact" />
+      <input type="hidden" name="product" id="product" />
+      <input type="hidden" name="request" id="request" />
       <p class="hidden"><label>Leave this empty <input name="company-website" /></label></p>
       <div class="row">
         <label>Name <input name="name" required autocomplete="name" /></label>
@@ -19,13 +22,36 @@ import { products } from '../lib/products.js';
         <label>Email <input type="email" name="email" required autocomplete="email" /></label>
         <label>Country <input name="country" autocomplete="country-name" /></label>
       </div>
-      <label>Product (optional)
-        <input name="product" id="product" list="product-list" />
-        <datalist id="product-list">{products.map((p) => <option value={p.name} />)}</datalist>
-      </label>
-      <label>Message <textarea name="message" rows="6" required></textarea></label>
+
+      <fieldset class="pick">
+        <legend>Products you are interested in <span class="opt">(optional, choose one or more)</span></legend>
+        <input type="search" id="product-filter" placeholder="Search products" aria-label="Search products" />
+        <div class="pick-list" id="product-list">
+          {industries.map((ind) => (
+            <div class="pick-group" data-group>
+              <p class="pick-head">{ind.name}</p>
+              {ind.products.map((p) => (
+                <label class="check"><input type="checkbox" value={p.name} data-product /> <span>{p.name}</span></label>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p class="pick-summary" id="product-summary" aria-live="polite">No products selected</p>
+      </fieldset>
+
+      <fieldset class="pick">
+        <legend>What would you like to receive? <span class="opt">(choose one or more)</span></legend>
+        <div class="choices">
+          {requestTypes.map((t) => (
+            <label class="check"><input type="checkbox" value={t} data-request /> <span>{t}</span></label>
+          ))}
+        </div>
+        <p class="form-error" id="request-error" hidden>Please choose at least one option, or write a message.</p>
+      </fieldset>
+
+      <label><span>Message <span class="opt">(optional)</span></span> <textarea name="message" id="message" rows="5"></textarea></label>
       <p class="note">We use your details only to answer your question. See our <a href="/privacy/">privacy statement</a>.</p>
-      <p><button class="btn" type="submit">Send message</button></p>
+      <p><button class="btn" type="submit">Send request</button></p>
     </form>
     <aside class="aside">
       <h3>Umycs BV</h3>
@@ -36,7 +62,54 @@ import { products } from '../lib/products.js';
     </aside>
   </div></section>
   <script>
-    const product = new URLSearchParams(location.search).get('product');
-    if (product) (document.getElementById('product') as HTMLInputElement).value = product;
+    const form = document.getElementById('contact-form') as HTMLFormElement;
+    const boxes = [...document.querySelectorAll<HTMLInputElement>('input[data-product]')];
+    const requests = [...document.querySelectorAll<HTMLInputElement>('input[data-request]')];
+    const summary = document.getElementById('product-summary')!;
+    const filter = document.getElementById('product-filter') as HTMLInputElement;
+    const error = document.getElementById('request-error')!;
+
+    const selected = () => boxes.filter((b) => b.checked).map((b) => b.value);
+    const updateSummary = () => {
+      const s = selected();
+      summary.textContent = s.length ? `Selected (${s.length}): ${s.join(', ')}` : 'No products selected';
+    };
+    boxes.forEach((b) => b.addEventListener('change', updateSummary));
+
+    filter.addEventListener('input', () => {
+      const q = filter.value.trim().toLowerCase();
+      document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+        let any = false;
+        g.querySelectorAll<HTMLElement>('label.check').forEach((l) => {
+          const show = !q || l.textContent!.toLowerCase().includes(q);
+          l.hidden = !show;
+          if (show) any = true;
+        });
+        g.hidden = !any;
+      });
+    });
+
+    // Coming from a product page: tick that product and ask for more information.
+    const pre = new URLSearchParams(location.search).get('product');
+    if (pre) {
+      const box = boxes.find((b) => b.value === pre);
+      if (box) { box.checked = true; box.closest('label')!.scrollIntoView({ block: 'nearest' }); }
+      requests[0].checked = true;
+      updateSummary();
+    }
+
+    requests.forEach((r) => r.addEventListener('change', () => { error.hidden = true; }));
+    form.addEventListener('submit', (e) => {
+      const req = requests.filter((r) => r.checked).map((r) => r.value);
+      const message = (document.getElementById('message') as HTMLTextAreaElement).value.trim();
+      if (!req.length && !message) {
+        e.preventDefault();
+        error.hidden = false;
+        error.scrollIntoView({ block: 'center' });
+        return;
+      }
+      (document.getElementById('product') as HTMLInputElement).value = selected().join(', ');
+      (document.getElementById('request') as HTMLInputElement).value = req.join(', ');
+    });
   </script>
 </Base>
