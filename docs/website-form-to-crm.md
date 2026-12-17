@@ -15,7 +15,20 @@ In the chosen base the function:
 3. adds an Interaction **Web request** with the requested options and products, and a **Follow-up date** 2 days later (so it shows in "Follow-ups due");
 4. posts a card in the team's Teams channel with the details, a button to the CRM base and a "Reply by email" button.
 
-If the CRM write fails, the Teams card says so, and the details are still in Netlify > Forms.
+5. prepares a **proposed reply** and saves it as a **draft in info@umycs.com** (nothing is sent automatically):
+   - cover text written by Claude from the customer's message (no prices or promises in it);
+   - **More information**: the datasheet PDFs of the selected products are attached, taken from the PDM (TPDS view, column *Document*);
+   - **Product samples**: a sample list (0.25 kg per product) and a request for the delivery address;
+   - **A quotation**: a table with the price per kg from the PDM Financial view; products without a price show *[price to be confirmed]*.
+   The Teams card has a **Review draft reply** button and lists what is still missing (prices, datasheets).
+   Open the draft in Outlook (info@ > Drafts), check and edit it, then press Send. The email logger records the sent reply in the CRM.
+
+If the CRM write or the draft fails, the Teams card says so, and the details are still in Netlify > Forms.
+
+### Datasheets in the PDM
+The PDM script **Generate_TPDS** now also saves every generated PDF in the TPDS view's *Document* column, and attaches
+PDFs it finds in the OneDrive folder for rows that have none. Rows whose PDF is missing on OneDrive need *Generate document*
+ticked once (this uses DocuGenerate credits).
 
 ## One-time setup (Eric)
 
@@ -38,7 +51,20 @@ Netlify > umycs > Project configuration > Environment variables > Add a variable
 `SEATABLE_TOKEN_EU` and `SEATABLE_TOKEN_USA` are already there (the email logger uses them too).
 Then **Deploys > Trigger deploy > Deploy project** so the function picks up the new variables.
 
-### 3. Remove the old notifications
+### 3. Proposed replies (draft in info@)
+1. **Entra admin centre > App registrations > "Umycs meeting notes (Make)" > API permissions > Add a permission >
+   Microsoft Graph > Application permissions > Mail.ReadWrite**, then **Grant admin consent**.
+   (The app then can create drafts in any mailbox; the code only uses info@umycs.com.)
+2. Netlify environment variables:
+
+| Key | Value |
+|---|---|
+| `ANTHROPIC_API_KEY` | your Anthropic API key (console.anthropic.com > API keys) |
+| `SEATABLE_API_TOKEN` | read-only API token of the PDM base (may already exist for the website build) |
+
+Without `ANTHROPIC_API_KEY` the draft uses a standard cover text.
+
+### 4. Remove the old notifications
 Netlify > umycs > Project configuration > Notifications > Emails and webhooks > Form submission notifications:
 delete the **email** notification to eric.marks@umycs.com and the **outgoing webhook** to Make (hook.eu1.make.com).
 The Make scenario "Website contact form to SeaTable CRM" is switched off.

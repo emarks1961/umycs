@@ -10,6 +10,7 @@
     "test": "node --test 'netlify/lib/test/*.test.mjs'"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "astro": "^7.5.2"
   },
   "private": true,

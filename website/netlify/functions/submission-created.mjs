@@ -8,8 +8,10 @@
 //   SEATABLE_TOKEN_EU, SEATABLE_TOKEN_USA   API tokens (read-write) of "CRM & Sales" and "CRM USA" (same as the email logger)
 //   TEAMS_WEBHOOK_EU, TEAMS_WEBHOOK_USA     Teams Workflows webhook URLs ("Send webhook alerts to a channel")
 //   SEATABLE_SERVER_URL                     optional, default https://cloud.seatable.io
+//   plus the variables of netlify/lib/reply-draft-run.mjs for the proposed reply (draft in info@)
 
-import { BASES, regionFor, companyDomain, sqlText, fields, interactionRow, teamsMessage } from '../lib/form-to-crm.mjs';
+import { BASES, regionFor, companyDomain, sqlText, fields, interactionRow, teamsMessage, draftNote } from '../lib/form-to-crm.mjs';
+import { createReplyDraft } from '../lib/reply-draft-run.mjs';
 
 const env = (k, d) => process.env[k] ?? d;
 
@@ -87,10 +89,20 @@ export default async (req) => {
     outcome = `Could not log this in ${base.label} automatically (${e.message.slice(0, 120)}). Please add it by hand.`;
   }
 
+  // Proposed reply, saved as a draft in info@ for the team to review and send.
+  let draft = null;
+  try {
+    const d = await createReplyDraft(f);
+    draft = draftNote(d);
+  } catch (e) {
+    console.error('Reply draft failed:', e.message);
+    draft = draftNote({ error: e.message });
+  }
+
   const hook = env(base.teamsVar);
   if (hook) {
     try {
-      const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(teamsMessage(f, base, outcome)) });
+      const r = await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(teamsMessage(f, base, outcome, draft)) });
       if (!r.ok) console.error(`Teams post failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
     } catch (e) { console.error('Teams post failed:', e.message); }
   } else {

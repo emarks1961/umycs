@@ -38,3 +38,13 @@ test('Teams card has the facts and a link to the base', () => {
   assert.ok(card.body.some((b) => b.type === 'FactSet' && b.facts.some((x) => x.value === 'Canada')));
   assert.equal(card.actions[0].url, BASES.USA.url);
 });
+
+test('draft note lists what the reviewer still has to do', async () => {
+  const { draftNote } = await import('../form-to-crm.mjs');
+  const n = draftNote({ webLink: 'https://outlook/x', mailbox: 'info@umycs.com', attached: 1, missingPrices: ['B'], missingSheets: [] });
+  assert.match(n.note, /info@umycs\.com > Drafts with 1 datasheet/);
+  assert.match(n.note, /fill in prices for B/);
+  const m = teamsMessage(fields({ name: 'Jo', email: 'jo@x.example' }), BASES.EU, 'ok', n);
+  assert.equal(m.attachments[0].content.actions[0].title, 'Review draft reply');
+  assert.equal(draftNote(null), null);
+});
