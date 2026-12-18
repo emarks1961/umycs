@@ -1,6 +1,6 @@
 // Hourly: copy client emails (in and out) from the Umycs mailboxes into the CRM "Interactions" tables.
 //
-// Reads Inbox and Sent Items of each mailbox in MAILBOXES through Microsoft Graph (app-only, Mail.Read),
+// Reads received mail (all folders, see listMail) and Sent Items of each mailbox in MAILBOXES through Microsoft Graph (app-only, Mail.Read),
 // keeps only emails to/from a known Contact (exact address) or Customer (domain = Company website),
 // and writes one "Email in" / "Email out" Interaction per email and base, linked to Customer and Contact.
 // Emails with the Outlook category "Private" are skipped. Duplicates are skipped via the Message-ID in Notes
@@ -49,19 +49,34 @@ async function graphToken() {
   return (await json(r, 'Graph token')).access_token;
 }
 
+// Received mail is read from every folder of the mailbox (Inbox, its subfolders, Archive, folders the
+// user files mail into), except Sent Items, Drafts, Deleted Items, Junk and Outbox.
+// Sent mail comes from Sent Items.
+const SKIP_FOLDERS = ['sentitems', 'drafts', 'deleteditems', 'junkemail', 'outbox'];
+
+async function skippedFolderIds(token, mailbox) {
+  const ids = await Promise.all(SKIP_FOLDERS.map((f) =>
+    fetch(`${GRAPH}/users/${encodeURIComponent(mailbox)}/mailFolders/${f}?$select=id`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : {})).then((j) => j.id).catch(() => undefined)));
+  return new Set(ids.filter(Boolean));
+}
+
 async function listMail(token, mailbox, folder, sinceIso, max = 200) {
-  const dateField = folder === 'sentitems' ? 'sentDateTime' : 'receivedDateTime';
-  const sel = 'internetMessageId,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,categories,body';
-  let url = `${GRAPH}/users/${encodeURIComponent(mailbox)}/mailFolders/${folder}/messages` +
-    `?$filter=${dateField} ge ${sinceIso}&$select=${sel}&$orderby=${dateField} desc&$top=50`;
+  const sent = folder === 'sentitems';
+  const dateField = sent ? 'sentDateTime' : 'receivedDateTime';
+  const sel = 'internetMessageId,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,categories,body,parentFolderId';
+  const path = sent ? 'mailFolders/sentitems/messages' : 'messages';
+  let url = `${GRAPH}/users/${encodeURIComponent(mailbox)}/${path}` +
+    `?$filter=${dateField} ge ${sinceIso}${sent ? '' : ' and isDraft eq false'}&$select=${sel}&$orderby=${dateField} desc&$top=50`;
+  const skip = sent ? new Set() : await skippedFolderIds(token, mailbox);
   const out = [];
   while (url && out.length < max) {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Prefer: 'outlook.body-content-type="text"' } });
     const j = await json(r, `Graph ${mailbox}/${folder}`);
-    out.push(...(j.value || []));
+    out.push(...(j.value || []).filter((m) => !skip.has(m.parentFolderId)));
     url = j['@odata.nextLink'];
   }
-  return out.map((m) => ({ ...m, mailbox, direction: folder === 'sentitems' ? 'out' : 'in' }));
+  return out.map((m) => ({ ...m, mailbox, direction: sent ? 'out' : 'in' }));
 }
 
 class Base {
@@ -217,7 +232,7 @@ export default async () => {
   const token = await graphToken();
   const [bases, mailLists] = await Promise.all([
     Promise.all(baseDefs.map(([l, t]) => new Base(l, t).init().then((b) => b.load()))),
-    Promise.all(mailboxes.flatMap((mb) => ['inbox', 'sentitems'].map((f) => {
+    Promise.all(mailboxes.flatMap((mb) => ['received', 'sentitems'].map((f) => {
       const bf = backfill.has(mb.toLowerCase());
       return listMail(token, mb, f, bf ? backfillSince : since, bf ? 500 : 200).catch((e) => { console.error(e.message); return []; });
     }))),

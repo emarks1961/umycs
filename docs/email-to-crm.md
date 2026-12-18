@@ -1,7 +1,7 @@
 # Automatic email logging to the CRM
 
 The Netlify scheduled function `website/netlify/functions/email-to-crm.mjs` runs every hour (at minute 5).
-It reads **Inbox** and **Sent Items** of the Umycs mailboxes and writes every email to or from a known
+It reads all **received mail** (Inbox and every folder mail is filed into, except Deleted Items, Junk and Drafts) and **Sent Items** of the Umycs mailboxes and writes every email to or from a known
 client into the **Interactions** table of the right CRM base:
 
 | Email | Result |
