@@ -15,6 +15,9 @@
 //   INTERNAL_DOMAINS        optional, default umycs.com,umycsbio.onmicrosoft.com
 //   LOOKBACK_MINUTES        optional, default 90 (runs hourly; overlap is removed by the Message-ID check)
 //   DRY_RUN                 optional, "1" = log what would be written, write nothing
+//   BACKFILL_MAILBOXES      optional one-off catch-up: these mailboxes are read from BACKFILL_SINCE (ISO date)
+//   BACKFILL_SINCE          instead of the last 90 minutes, until BACKFILL_UNTIL (ISO date) has passed.
+//   BACKFILL_UNTIL          After that the normal window applies again; remove the three variables later.
 //   ANTHROPIC_API_KEY       optional: read the signature of incoming client emails and fill empty Contact /
 //                           Customer fields (never overwrites; differences are listed in the Interaction's Notes).
 //                           A new sender at a known customer domain becomes a new Contact.
@@ -46,13 +49,13 @@ async function graphToken() {
   return (await json(r, 'Graph token')).access_token;
 }
 
-async function listMail(token, mailbox, folder, sinceIso) {
+async function listMail(token, mailbox, folder, sinceIso, max = 200) {
   const dateField = folder === 'sentitems' ? 'sentDateTime' : 'receivedDateTime';
   const sel = 'internetMessageId,subject,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,categories,body';
   let url = `${GRAPH}/users/${encodeURIComponent(mailbox)}/mailFolders/${folder}/messages` +
     `?$filter=${dateField} ge ${sinceIso}&$select=${sel}&$orderby=${dateField} desc&$top=50`;
   const out = [];
-  while (url && out.length < 200) {
+  while (url && out.length < max) {
     const r = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Prefer: 'outlook.body-content-type="text"' } });
     const j = await json(r, `Graph ${mailbox}/${folder}`);
     out.push(...(j.value || []));
@@ -204,13 +207,20 @@ export default async () => {
   const internal = env('INTERNAL_DOMAINS', 'umycs.com,umycsbio.onmicrosoft.com').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   const mailboxes = env('MAILBOXES', '').split(',').map((s) => s.trim()).filter(Boolean);
   const since = new Date(Date.now() - Number(env('LOOKBACK_MINUTES', 90)) * 60000).toISOString().replace(/\.\d+Z$/, 'Z');
+  // One-off catch-up for some mailboxes (see BACKFILL_* above); the Message-ID check prevents double entries.
+  const backfillActive = env('BACKFILL_SINCE') && Date.now() < Date.parse(env('BACKFILL_UNTIL', '1970-01-01'));
+  const backfill = new Set(backfillActive ? env('BACKFILL_MAILBOXES', '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) : []);
+  const backfillSince = backfillActive ? new Date(env('BACKFILL_SINCE')).toISOString().replace(/\.\d+Z$/, 'Z') : since;
+  if (backfill.size) console.log(`Backfill since ${backfillSince} for ${[...backfill].join(', ')}`);
 
   const baseDefs = [['CRM & Sales', env('SEATABLE_TOKEN_EU')], ['CRM USA', env('SEATABLE_TOKEN_USA')]].filter(([, t]) => t);
   const token = await graphToken();
   const [bases, mailLists] = await Promise.all([
     Promise.all(baseDefs.map(([l, t]) => new Base(l, t).init().then((b) => b.load()))),
-    Promise.all(mailboxes.flatMap((mb) => ['inbox', 'sentitems'].map((f) =>
-      listMail(token, mb, f, since).catch((e) => { console.error(e.message); return []; })))),
+    Promise.all(mailboxes.flatMap((mb) => ['inbox', 'sentitems'].map((f) => {
+      const bf = backfill.has(mb.toLowerCase());
+      return listMail(token, mb, f, bf ? backfillSince : since, bf ? 500 : 200).catch((e) => { console.error(e.message); return []; });
+    }))),
   ]);
 
   const stats = { emails: 0, private: 0, internalOnly: 0, noMatch: 0, duplicate: 0, written: 0, newContacts: 0, contactsFilled: 0, customersFilled: 0, errors: 0 };
