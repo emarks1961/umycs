@@ -5,8 +5,9 @@
 //    standard subfolders, and the link in "SharePoint folder". An existing folder is reused; when the Type
 //    changes, the folder (with its files) moves to the new group and the link is updated. Prospects get none.
 // 2. Meeting notes. New .docx files in Umycs BV > Meetings/<date title> (the automatic Teams meeting notes) are read;
-//    when they name exactly one customer (customer name, or the full name of one of its contacts), a copy goes
-//    to that customer's "02 Meeting notes" and a "Meeting" Interaction is logged in the CRM.
+//    when they name exactly one customer (customer name, or the full name of one of its contacts), the meeting's
+//    folder content MOVES to <customer>/02 Meeting notes/<date title> and a "Meeting" Interaction is logged.
+//    Internal meetings (no single customer) stay in Umycs BV > Meetings.
 //
 // Environment variables:
 //   MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET   Entra app with Microsoft Graph Sites.ReadWrite.All (application)
@@ -20,7 +21,7 @@
 //   MEETING_LOOKBACK_MINUTES optional, default 90
 //   DRY_RUN                  optional, "1" = log only
 
-import { folderName, groupFor, SUBFOLDERS, docxText, meetingCustomer } from '../lib/client-folders.mjs';
+import { folderName, groupFor, SUBFOLDERS, docxText, meetingCustomer, meetingFolderName } from '../lib/client-folders.mjs';
 import { localStamp } from '../lib/email-crm-match.mjs';
 
 export const config = { schedule: '20 * * * *' };
@@ -88,12 +89,26 @@ function graph(token) {
       const id = 'u!' + Buffer.from(url).toString('base64').replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
       try { return await g.get(`/shares/${id}/driveItem?$select=id,name,webUrl,parentReference,folder`); } catch (e) { if (e.status === 404) return null; throw e; }
     },
+    // Copy and wait until the copy exists (Graph copies asynchronously). 409 = already there.
     copy: async (driveId, itemId, target, name) => {
       const r = await fetch(`${GRAPH}/drives/${driveId}/items/${itemId}/copy?@microsoft.graph.conflictBehavior=fail`, {
         method: 'POST', headers: h, body: JSON.stringify({ parentReference: { driveId: target.driveId, id: target.id }, name }),
       });
-      if (r.status !== 202 && r.status !== 409) await json(r, `Copy ${name}`);
-      return r.status;
+      if (r.status === 409) return 'exists';
+      if (r.status !== 202) await json(r, `Copy ${name}`);
+      const monitor = r.headers.get('location');
+      for (let i = 0; monitor && i < 10; i++) {
+        const m = await (await fetch(monitor)).json().catch(() => ({}));
+        if (m.status === 'completed') return 'copied';
+        if (m.status === 'failed') throw new Error(`Copy ${name} failed`);
+        await new Promise((ok) => setTimeout(ok, 1500));
+      }
+      // No monitor or still running: check that the copy is there before anyone deletes the original.
+      return (await g.child(target.driveId, target.id, name)) ? 'copied' : 'pending';
+    },
+    remove: async (driveId, itemId) => {
+      const r = await fetch(`${GRAPH}/drives/${driveId}/items/${itemId}`, { method: 'DELETE', headers: h });
+      if (!r.ok && r.status !== 404) await json(r, 'Delete');
     },
   };
   return g;
@@ -146,7 +161,7 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
   for (const d of list.value || []) {
     if (!d.folder || Date.parse(d.lastModifiedDateTime || d.createdDateTime) < since) continue;
     const sub = await g.get(`/drives/${drive.id}/items/${d.id}/children?${sel}`);
-    items.push(...(sub.value || []));
+    for (const x of sub.value || []) items.push({ ...x, meeting: d, siblings: sub.value });
   }
   const files = items.filter((f) => f.file && /\.docx$/i.test(f.name) && Date.parse(f.createdDateTime) >= since);
   if (!files.length) return;
@@ -162,7 +177,9 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
     for (const c of cs) if (c['SharePoint folder']) customers.push({ key: `${db.label}|${c._id}`, Name: c.Name, db, id: c._id, url: c['SharePoint folder'] });
     for (const p of ps) contacts.push({ Name: p.Name, customerKeys: (p.Customer || []).map((l) => `${db.label}|${l.row_id || l}`) });
   }
+  const doneMeetings = new Set();
   for (const f of files) {
+    if (f.meeting && doneMeetings.has(f.meeting.id)) continue; // one move per meeting folder
     stats.notes++;
     try {
       const text = docxText(await g.bytes(`/drives/${drive.id}/items/${f.id}/content`));
@@ -174,14 +191,27 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
       const folder = await g.byUrl(c.url);
       const target = folder && await g.child(folder.parentReference.driveId, folder.id, '02 Meeting notes');
       if (!target) { stats.errors++; console.error(`Meeting notes "${f.name}": no 02 Meeting notes folder for ${c.Name}`); continue; }
-      if (dry) { console.log(`[dry run] meeting notes "${f.name}" -> ${c.Name}`); continue; }
-      await g.copy(drive.id, f.id, { driveId: folder.parentReference.driveId, id: target.id }, f.name);
+      // Client meeting: move the meeting's folder content (or the loose file) to
+      // <client>/02 Meeting notes/<date title>/ and remove it from Umycs BV > Meetings.
+      const meetingName = f.meeting ? f.meeting.name : meetingFolderName(f.name);
+      if (dry) { console.log(`[dry run] meeting notes "${f.name}" -> ${c.Name} > 02 Meeting notes > ${meetingName}`); continue; }
+      const clientDrive = folder.parentReference.driveId;
+      const dest = await g.folder(clientDrive, target.id, meetingName);
+      const toMove = f.meeting ? f.siblings.filter((x) => x.file) : [f];
+      let allCopied = true;
+      for (const x of toMove) {
+        const res = await g.copy(drive.id, x.id, { driveId: clientDrive, id: dest.id }, x.name);
+        if (res === 'pending') allCopied = false;
+      }
+      if (f.meeting) doneMeetings.add(f.meeting.id);
+      if (!allCopied) { console.error(`Meeting notes "${f.name}": copy not confirmed yet, next run finishes the move`); continue; }
+      if (f.meeting) await g.remove(drive.id, f.meeting.id); else await g.remove(drive.id, f.id);
       const row = await c.db.insert('Interactions', {
         Type: 'Meeting',
         'Date and time': localStamp(f.createdDateTime),
         Subject: f.name.replace(/\.docx$/i, '').slice(0, 250),
         Summary: text.slice(0, 1500),
-        Notes: `Meeting notes filed automatically in ${c.Name} > 02 Meeting notes.\nOriginal: ${f.webUrl}\nFile id: ${f.id}`,
+        Notes: `Meeting notes moved to ${c.Name} > 02 Meeting notes > ${meetingName}.\nFolder: ${dest.webUrl || ''}\nFile id: ${f.id}`,
       });
       await c.db.link('0000', 'deGa', 'J26r', row, [c.id]); // Interactions.Customer
       stats.filed++;

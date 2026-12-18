@@ -22,12 +22,13 @@ Find it in Teams: team > **General** > **Files** > group > customer, or click th
 
 ## 2. Meeting notes filed with the customer
 
-New Word files in **Umycs BV > Meetings** are read, including those in a meeting's own folder (the automatic notes of Teams meetings are saved as `Meetings/<date> <meeting title>/<date> <meeting title> - meeting notes.docx`). When the file
-name or the notes mention exactly **one** customer (by its name, or by the full name of one of its contacts),
-a copy goes to that customer's **02 Meeting notes** and a **Meeting** interaction is added in the CRM with
-a summary and a link. A name in the file name (the meeting subject) wins over names in the text.
-Notes that mention no customer, or several, stay only in Umycs BV > Meetings.
-Tip: put the customer's name in the meeting title.
+The automatic notes of Teams meetings are saved as **Umycs BV > Meetings > `<date> <meeting title>`**. Every hour
+the new notes are read. When they name exactly one customer (its name in the title or text, or the full name of
+one of its contacts), the meeting is a client meeting: everything in that meeting folder **moves** to
+**`<customer>/02 Meeting notes/<date> <meeting title>`** and a **Meeting** interaction is added in the CRM, linked
+to the customer, with the start of the notes as summary and the folder link in Notes.
+
+Notes that mention no customer, or several, are internal and stay in Umycs BV > Meetings.
 
 ## One-time setup
 

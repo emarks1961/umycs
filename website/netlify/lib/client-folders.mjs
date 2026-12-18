@@ -58,3 +58,8 @@ export function meetingCustomer(fileName, text, customers, contacts) {
   if (inTitle.size > 1) return null;
   return inText.size === 1 ? [...inText][0] : null;
 }
+
+// "2026-12-18 Weekly - meeting notes.docx" -> "2026-12-18 Weekly" (folder name for one meeting).
+export function meetingFolderName(fileName) {
+  return folderName(String(fileName).replace(/\.docx$/i, '').replace(/\s*-\s*meeting notes$/i, '')) || 'Meeting';
+}
