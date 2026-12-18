@@ -57,10 +57,12 @@ export async function loadOffer(db, offerId) {
   if (!contact?.email) throw new Error(`The contact ${display(row.Contact)} has no email address.`);
   const customerId = ids(contact.Customer)[0];
   const [customer] = customerId ? await db.sql(`select _id, Name, Country from Customers where _id = '${sqlText(customerId)}'`) : [];
-  const productIds = ids(row.Products);
+  // Products is a multiple-select of product names; a link to the portfolio table also works.
+  const picked = Array.isArray(row.Products) ? row.Products : String(row.Products || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const productIds = ids(picked);
   const products = productIds.length
     ? (await db.sql(`select _id, \`Product name\` from \`${PORTFOLIO}\` where _id in (${inList(productIds)})`)).map((p) => display(p['Product name'])).filter(Boolean)
-    : [];
+    : picked.filter((p) => typeof p === 'string');
   const send = Array.isArray(row.Send) ? row.Send : String(row.Send || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!send.length) throw new Error(`Offer ${offerId}: tick at least one option under Send (information, samples or quotation).`);
   const f = {
