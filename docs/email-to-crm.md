@@ -76,3 +76,11 @@ No Make operations are used.
 
 Client emails are copied into the CRM automatically. Use the Outlook category **Private** for an email that
 should stay out of the CRM (set it before the next full hour).
+
+## One-off catch-up for a mailbox
+
+To log older emails once (for example after a new colleague starts, or when the logger goes live), set in Netlify:
+`BACKFILL_MAILBOXES` (comma-separated), `BACKFILL_SINCE` (ISO date, e.g. `2026-11-18T00:00:00Z`) and
+`BACKFILL_UNTIL` (ISO date). Until `BACKFILL_UNTIL` has passed, those mailboxes are read from `BACKFILL_SINCE`
+(up to 500 emails per folder); the Message-ID check prevents double entries. Environment changes take effect
+after the next deploy. Remove the three variables afterwards.
