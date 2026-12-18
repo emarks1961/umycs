@@ -4,7 +4,7 @@
 //    Client, Supplier, Lab or Partner gets General/<Clients|Suppliers|Labs|Partners>/<customer name> with the
 //    standard subfolders, and the link in "SharePoint folder". An existing folder is reused; when the Type
 //    changes, the folder (with its files) moves to the new group and the link is updated. Prospects get none.
-// 2. Meeting notes. New .docx files in Umycs BV > Meetings (the automatic Teams meeting notes) are read;
+// 2. Meeting notes. New .docx files in Umycs BV > Meetings/<date title> (the automatic Teams meeting notes) are read;
 //    when they name exactly one customer (customer name, or the full name of one of its contacts), a copy goes
 //    to that customer's "02 Meeting notes" and a "Meeting" Interaction is logged in the CRM.
 //
@@ -139,8 +139,16 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
   const folderPath = env('MEETING_NOTES_FOLDER', 'Meetings');
   const since = Date.now() - Number(env('MEETING_LOOKBACK_MINUTES', 90)) * 60000;
   const drive = await g.get(`/sites/${sitePath(site)}/drive?$select=id`);
-  const list = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(folderPath)}:/children?$select=id,name,createdDateTime,webUrl,file&$top=200`);
-  const files = (list.value || []).filter((f) => f.file && /\.docx$/i.test(f.name) && Date.parse(f.createdDateTime) >= since);
+  // Notes sit in one folder per meeting ("<date> <title>"), or loose in the folder itself.
+  const sel = '$select=id,name,createdDateTime,lastModifiedDateTime,webUrl,file,folder&$top=200';
+  const list = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(folderPath)}:/children?${sel}`);
+  const items = [...(list.value || [])];
+  for (const d of list.value || []) {
+    if (!d.folder || Date.parse(d.lastModifiedDateTime || d.createdDateTime) < since) continue;
+    const sub = await g.get(`/drives/${drive.id}/items/${d.id}/children?${sel}`);
+    items.push(...(sub.value || []));
+  }
+  const files = items.filter((f) => f.file && /\.docx$/i.test(f.name) && Date.parse(f.createdDateTime) >= since);
   if (!files.length) return;
 
   // Customers of both bases that have a folder, with their contacts.
