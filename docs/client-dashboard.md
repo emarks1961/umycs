@@ -1,6 +1,7 @@
 # Client dashboard in Teams
 
-One page per client with the key CRM information. It is meant as a **Website tab** in the client's Teams channel.
+One page per client with the key CRM information, shown **inside Teams** as a tab in the client's channel through the small
+Umycs Teams app in `teams-app/`. (A plain Website tab opens in the browser: new Teams no longer embeds websites.)
 
 The page is built live from the CRM on every load:
 - client details and links to the client folder, the CRM and the client's website
@@ -22,4 +23,11 @@ Then the Teams tabs have to be updated too.
 1. Netlify > Project configuration > Environment variables: add `DASHBOARD_SECRET` with a long random value
    (for example the output of `openssl rand -base64 32`). Then trigger a deploy.
 2. Within the hour, the client-folders function fills the new column **Dashboard** in the Clients table of both CRMs.
-3. For each client channel in Teams: **+** > **Apps** > **Website**, name it "Dashboard" and paste the client's Dashboard link from the CRM.
+3. Upload the Teams app once: Teams admin centre > Teams apps > Manage apps > **Upload new app** >
+   `teams-app/umycs-dashboard-teams-app.zip`. Then open the app "Umycs dashboard" and make it available to everyone.
+4. For each client channel in Teams: **+** > **Apps** > search **Umycs dashboard** > paste the client's Dashboard link
+   from the CRM > **Save**.
+
+To change the app (name, icons), edit `teams-app/manifest.json`, raise `version`, zip `manifest.json`, `color.png` and
+`outline.png` again and upload it as an update of the same app. The tab's setup page is `website/public/teams/config.html`
+(with a copy of the Microsoft Teams JavaScript library, @microsoft/teams-js 2.60.0).

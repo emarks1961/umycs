@@ -12,3 +12,10 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Pages of the "Umycs dashboard" Teams app may be shown inside Teams.
+[[headers]]
+  for = "/teams/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://teams.cloud.microsoft https://*.teams.cloud.microsoft https://*.office.com https://*.microsoft.com https://*.microsoft365.com"
+    X-Robots-Tag = "noindex, nofollow"

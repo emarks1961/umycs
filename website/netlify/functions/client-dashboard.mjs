@@ -34,8 +34,8 @@ const page = (status, body, extra = {}) => new Response(body, {
     'Cache-Control': 'no-store',
     'X-Robots-Tag': 'noindex, nofollow',
     'Referrer-Policy': 'no-referrer',
-    // Allowed inside Teams (Website tab); frame-ancestors overrides the site-wide X-Frame-Options.
-    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://teams.cloud.microsoft https://*.teams.cloud.microsoft https://*.office.com https://*.microsoft.com",
+    // Allowed inside Teams (Umycs dashboard app tab); frame-ancestors overrides the site-wide X-Frame-Options.
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self' https://teams.microsoft.com https://*.teams.microsoft.com https://teams.cloud.microsoft https://*.teams.cloud.microsoft https://*.office.com https://*.microsoft.com https://*.microsoft365.com",
     ...extra,
   },
 });
