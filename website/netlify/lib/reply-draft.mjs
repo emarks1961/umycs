@@ -59,7 +59,7 @@ export function productFacts(products, catalog) {
 export const SYSTEM_PROMPT = `You write the cover text of a reply email from Umycs, a supplier of Nutrycs® enzyme solutions for the food and bio-based industries.
 A colleague will review and edit the draft before it is sent.
 Write in English, friendly and professional, 2 to 4 short paragraphs, no subject line, no greeting line and no signature (those are added separately).
-Thank the person for their interest, respond to their message if they wrote one, and say what is included below or attached (datasheets, sample list, quotation), following the "Requested" line.
+For a reply to a request, thank the person for their interest and respond to their message if they wrote one; for a proactive offer, briefly introduce why these products may interest them. Say what is included below or attached (datasheets, sample list, quotation), following the "Requested" line.
 Never mention prices, discounts, delivery times, stock or certifications, and never make claims that are not in the product facts. If the message asks something the facts do not answer, say a colleague will follow up on that point.
 Return plain text paragraphs separated by blank lines, nothing else.`;
 
@@ -68,14 +68,17 @@ export function userPrompt(f, products, catalog) {
     `Name: ${f.name}`, `Company: ${f.company}`, `Country: ${f.country}`,
     `Requested: ${f.request || 'More information'}`,
     `Products:\n${productFacts(products, catalog) || '- none selected'}`,
-    `Message from the customer:\n${f.message || '(no message)'}`,
+    f.origin === 'offer'
+      ? `This is not a reply: our colleague is sending this on his own initiative. Write it as a proactive offer, not as thanks for a request.\nNotes from our colleague (guidance only, do not quote them):\n${f.message || '(none)'}`
+      : `Message from the customer:\n${f.message || '(no message)'}`,
   ].join('\n\n');
 }
 
 export function fallbackCover(f, w) {
   const parts = [w.info && 'the technical datasheets', w.samples && 'a sample list', w.quote && 'a quotation'].filter(Boolean);
-  return `Thank you for your interest in our Nutrycs® enzyme solutions.\n\n` +
-    (parts.length ? `As requested, please find ${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')} below or attached.` : 'A colleague will come back to you shortly.') +
+  return (f.origin === 'offer' ? `We would like to introduce some of our Nutrycs® enzyme solutions to you.\n\n`
+    : `Thank you for your interest in our Nutrycs® enzyme solutions.\n\n`) +
+    (parts.length ? `${f.origin === 'offer' ? 'Please' : 'As requested, please'} find ${parts.join(', ').replace(/, ([^,]*)$/, ' and $1')} below or attached.` : 'A colleague will come back to you shortly.') +
     `\n\nPlease let us know if you have any further questions.`;
 }
 
@@ -90,6 +93,10 @@ export function emailHtml(f, cover, sections, missingSheets = []) {
 }
 
 export function subjectFor(f, w) {
+  if (f.origin === 'offer') {
+    const what = [w.info && 'product information', w.samples && 'samples', w.quote && 'quotation'].filter(Boolean).join(', ');
+    return `Umycs Nutrycs® ${what || 'information'}`.replace(/, ([^,]*)$/, ' and $1');
+  }
   const what = [w.info && 'information', w.samples && 'samples', w.quote && 'quotation'].filter(Boolean).join(', ');
   return `Your request to Umycs${what ? ` (${what})` : ''}`;
 }

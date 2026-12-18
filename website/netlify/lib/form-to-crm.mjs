@@ -66,6 +66,19 @@ export function interactionRow(f, createdAt, submissionId) {
   };
 }
 
+/** Interaction for an offer prepared from the CRM's Offers table (follow-up after a week). */
+export function offerInteractionRow(f, offerId, mailbox, now = new Date()) {
+  const followUp = new Date(now); followUp.setUTCDate(followUp.getUTCDate() + 7);
+  return {
+    Type: 'Email out',
+    'Date and time': localStamp(now.toISOString()),
+    'Follow-up date': followUp.toISOString().slice(0, 10),
+    Subject: `Offer ${offerId}${f.request ? ` (${f.request})` : ''}${f.product ? `: ${f.product}` : ''}`.slice(0, 250),
+    Summary: `Draft prepared in ${mailbox} > Drafts. ${f.message || ''}`.trim().slice(0, 5000),
+    Notes: [`To: ${f.name} (${f.email})`, `Company: ${f.company}`, `Requested: ${f.request}`, `Products: ${f.product}`, `Offer: ${offerId}`].join('\n'),
+  };
+}
+
 /** Message for a Teams "Workflows" webhook (Post to a channel when a webhook request is received). */
 export function teamsMessage(f, base, outcome, draft = null) {
   const facts = [
@@ -73,10 +86,11 @@ export function teamsMessage(f, base, outcome, draft = null) {
     ['Requested', f.request || '-'], ['Products', f.product || '-'],
   ].map(([title, value]) => ({ title, value: value || '-' }));
   const body = [
-    { type: 'TextBlock', size: 'Medium', weight: 'Bolder', text: `New website request from ${f.company || f.name}`, wrap: true },
+    { type: 'TextBlock', size: 'Medium', weight: 'Bolder', wrap: true,
+      text: f.origin === 'offer' ? `Offer prepared for ${f.company || f.name}${f.by ? ` by ${f.by}` : ''}` : `New website request from ${f.company || f.name}` },
     { type: 'FactSet', facts },
   ];
-  if (f.message) body.push({ type: 'TextBlock', text: f.message.slice(0, 1500), wrap: true });
+  if (f.message) body.push({ type: 'TextBlock', text: `${f.origin === 'offer' ? 'Notes: ' : ''}${f.message.slice(0, 1500)}`, wrap: true });
   body.push({ type: 'TextBlock', isSubtle: true, size: 'Small', wrap: true, text: outcome });
   if (draft) body.push({ type: 'TextBlock', wrap: true, weight: 'Bolder', text: draft.note });
   return {
