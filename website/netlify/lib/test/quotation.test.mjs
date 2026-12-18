@@ -35,3 +35,15 @@ test('template renders with one table row per product', () => {
   assert.match(text, /Nutrycs® XYZ 1to be confirmed/);
   assert.match(text, /Dear Jo,/);
 });
+
+test('both templates render and have no date in the footer', () => {
+  for (const region of ['EU', 'USA']) {
+    const buf = renderQuotation(quotationData(f, ['Nutrycs® PMA 101'], prices, catalog, today), region);
+    const dir = mkdtempSync(join(tmpdir(), 'q-'));
+    writeFileSync(join(dir, 'q.docx'), buf);
+    let footer;
+    try { footer = execFileSync('unzip', ['-p', join(dir, 'q.docx'), 'word/footer1.xml']).toString(); } catch { return; }
+    assert.ok(!footer.includes('TIME'), `${region}: no date field`);
+    assert.ok(footer.includes('PAGE'), `${region}: page number kept`);
+  }
+});

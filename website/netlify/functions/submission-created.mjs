@@ -8,7 +8,7 @@
 //   SEATABLE_TOKEN_EU, SEATABLE_TOKEN_USA   API tokens (read-write) of "CRM & Sales" and "CRM USA" (same as the email logger)
 //   TEAMS_WEBHOOK_EU, TEAMS_WEBHOOK_USA     Teams Workflows webhook URLs ("Send webhook alerts to a channel")
 //   SEATABLE_SERVER_URL                     optional, default https://cloud.seatable.io
-//   plus the variables of netlify/lib/reply-draft-run.mjs for the proposed reply (draft in info@)
+//   plus the variables of netlify/lib/reply-draft-run.mjs for the proposed reply (draft in PJ's mailbox or info@)
 
 import { BASES, regionFor, companyDomain, sqlText, fields, interactionRow, teamsMessage, draftNote } from '../lib/form-to-crm.mjs';
 import { createReplyDraft } from '../lib/reply-draft-run.mjs';
@@ -89,10 +89,10 @@ export default async (req) => {
     outcome = `Could not log this in ${base.label} automatically (${e.message.slice(0, 120)}). Please add it by hand.`;
   }
 
-  // Proposed reply, saved as a draft in info@ for the team to review and send.
+  // Proposed reply, saved as a draft (PJ's mailbox for Umycs Clients, info@ for Umycs USA) to review and send.
   let draft = null;
   try {
-    const d = await createReplyDraft(f);
+    const d = await createReplyDraft(f, region);
     draft = draftNote(d);
   } catch (e) {
     console.error('Reply draft failed:', e.message);

@@ -15,13 +15,13 @@ In the chosen base the function:
 3. adds an Interaction **Web request** with the requested options and products, and a **Follow-up date** 2 days later (so it shows in "Follow-ups due");
 4. posts a card in the team's Teams channel with the details, a button to the CRM base and a "Reply by email" button.
 
-5. prepares a **proposed reply** and saves it as a **draft in info@umycs.com** (nothing is sent automatically):
+5. prepares a **proposed reply** and saves it as a **draft in the team's mailbox** (nothing is sent automatically): **pj.heijkoop@umycs.com** for Umycs Clients (CRM & Sales), **info@umycs.com** for Umycs USA (later Ryan; set `REPLY_MAILBOX_USA`).
    - cover text written by Claude from the customer's message (no prices or promises in it);
    - **More information**: the datasheet PDFs of the selected products are attached, taken from the PDM (TPDS view, column *Document*);
    - **Product samples**: a sample list (0.25 kg per product) and a request for the delivery address;
    - **A quotation**: a table with the price per kg from the PDM Financial view; products without a price show *[price to be confirmed]*.
    The Teams card has a **Review draft reply** button and lists what is still missing (prices, datasheets).
-   Open the draft in Outlook (info@ > Drafts), check and edit it, then press Send. The email logger records the sent reply in the CRM.
+   Open the draft in Outlook (that mailbox > Drafts), check and edit it, then press Send. The email logger records the sent reply in the CRM.
 
 If the CRM write or the draft fails, the Teams card says so, and the details are still in Netlify > Forms.
 
@@ -51,10 +51,10 @@ Netlify > umycs > Project configuration > Environment variables > Add a variable
 `SEATABLE_TOKEN_EU` and `SEATABLE_TOKEN_USA` are already there (the email logger uses them too).
 Then **Deploys > Trigger deploy > Deploy project** so the function picks up the new variables.
 
-### 3. Proposed replies (draft in info@)
+### 3. Proposed replies (draft in PJ's mailbox or info@)
 1. **Entra admin centre > App registrations > "Umycs meeting notes (Make)" > API permissions > Add a permission >
    Microsoft Graph > Application permissions > Mail.ReadWrite**, then **Grant admin consent**.
-   (The app then can create drafts in any mailbox; the code only uses info@umycs.com.)
+   (The app then can create drafts in any mailbox; the code uses `REPLY_MAILBOX_EU`, default pj.heijkoop@umycs.com, and `REPLY_MAILBOX_USA`, default info@umycs.com.)
 2. Netlify environment variables:
 
 | Key | Value |
@@ -72,3 +72,19 @@ The Make scenario "Website contact form to SeaTable CRM" is switched off.
 ## Who gets notified
 Workflows posts the card in the channel. Team members see it in the channel; to get an alert for every new post,
 each member sets the channel's bell to **All activity** (channel ... > Channel notifications).
+
+
+## Prepare offer from the CRM (own initiative)
+
+Each CRM base (CRM & Sales, CRM USA) has a table **Offers**: pick a **Contact**, the **Products**, what to
+**Send** (More information / Product samples / A quotation) and optional **Notes** for the email text, then
+click **Prepare offer**. The button opens `/api/prepare-offer?b=EU|USA&id=<Offer>`
+(netlify/functions/prepare-offer.mjs), which creates the same kind of draft as a website request in the
+team's mailbox, logs an "Email out" interaction with a follow-up in a week, posts a card in the Teams channel
+and sets the offer's Status to "Draft created". A row is processed once; set Status back to "New" to redo it.
+
+## Quotation templates
+
+`website/netlify/assets/quotation-template-eu.docx` (Umycs BV, PJ) and `quotation-template-usa.docx`
+(for now a copy; later Ryan's name and the USA office). After editing one, run
+`node scripts/embed-quotation-template.mjs` in `website/` and commit both files.

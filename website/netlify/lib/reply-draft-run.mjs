@@ -1,10 +1,12 @@
-// Builds the proposed reply to a website request and saves it as a draft in the info@ mailbox.
+// Builds the proposed reply to a website request (or an offer prepared from the CRM) and saves it as a
+// draft in the team's mailbox: PJ's for Umycs Clients, info@ for Umycs USA.
 // The team reviews, edits and sends it from Outlook; nothing is sent automatically.
 //
 // Environment variables:
 //   ANTHROPIC_API_KEY                        writes the cover text (falls back to a fixed text without it)
 //   MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET   Entra app with Graph Mail.ReadWrite (application)
-//   REPLY_MAILBOX                            optional, default info@umycs.com
+//   REPLY_MAILBOX_EU                         optional, default pj.heijkoop@umycs.com (Umycs Clients)
+//   REPLY_MAILBOX_USA                        optional, default info@umycs.com (Umycs USA; later Ryan)
 //   SEATABLE_API_TOKEN                       read-only PDM token (prices and datasheet PDFs)
 //   SEATABLE_SERVER_URL                      optional
 
@@ -65,6 +67,9 @@ async function loadDatasheets(db, products) {
   return { attachments: fitting, missing: [...missing, ...out.filter((a) => !fitting.includes(a)).map((a) => a.name)] };
 }
 
+export const mailboxFor = (region) =>
+  region === 'USA' ? env('REPLY_MAILBOX_USA', 'info@umycs.com') : env('REPLY_MAILBOX_EU', 'pj.heijkoop@umycs.com');
+
 async function coverText(f, products, w) {
   if (!env('ANTHROPIC_API_KEY')) return fallbackCover(f, w);
   try {
@@ -95,8 +100,8 @@ async function graphToken() {
   return (await json(await fetch(`https://login.microsoftonline.com/${env('MS_TENANT_ID')}/oauth2/v2.0/token`, { method: 'POST', body }), 'Graph token')).access_token;
 }
 
-/** Returns { webLink, missingSheets, missingPrices } or throws. */
-export async function createReplyDraft(f) {
+/** Returns { webLink, mailbox, attached, missingSheets, missingPrices } or throws. region: 'EU' or 'USA'. */
+export async function createReplyDraft(f, region = 'EU') {
   const w = wants(f.request);
   if (!w.info && !w.samples && !w.quote && !f.message) return null;
   const products = splitProducts(f.product);
@@ -115,7 +120,7 @@ export async function createReplyDraft(f) {
   if (w.quote && products.length) {
     // The quotation goes out as a Word file from the Umycs template, so the team can adjust it before sending.
     try {
-      const docx = renderQuotation(quotationData(f, products, prices, catalog));
+      const docx = renderQuotation(quotationData(f, products, prices, catalog), region);
       attachments.unshift({ name: fileNameFor(f), contentBytes: docx.toString('base64'),
         contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
       sections.push(quoteNote(products.filter((p) => !priceFor(p, prices))));
@@ -126,7 +131,7 @@ export async function createReplyDraft(f) {
   }
   const html = emailHtml(f, cover, sections, sheets.missing);
 
-  const mailbox = env('REPLY_MAILBOX', 'info@umycs.com');
+  const mailbox = mailboxFor(region);
   const token = await graphToken();
   const draft = await json(await fetch(`https://graph.microsoft.com/v1.0/users/${encodeURIComponent(mailbox)}/messages`, {
     method: 'POST',

@@ -1,5 +1,5 @@
-// Fills the Umycs quotation template (netlify/assets/quotation-template.docx, embedded in
-// quotation-template.mjs; made from
+// Fills the Umycs quotation template (netlify/assets/quotation-template-eu.docx or -usa.docx, embedded
+// in quotation-template.mjs; made from
 // "Quotation Template empty.docx") for a website request. Prices come from the PDM, never from Claude.
 // Fields the website form does not ask for (annual quantity, minimum order quantity) stay empty
 // for the reviewer to fill in.
@@ -7,7 +7,7 @@
 import PizZip from 'pizzip';
 import Docxtemplater from 'docxtemplater';
 import { nameKey, priceFor } from './reply-draft.mjs';
-import TEMPLATE_B64 from './quotation-template.mjs';
+import * as TEMPLATES from './quotation-template.mjs';
 export const VALID_DAYS = 30;
 
 const ddmmyy = (d) => [d.getDate(), d.getMonth() + 1, d.getFullYear() % 100].map((n) => String(n).padStart(2, '0')).join('.');
@@ -48,9 +48,10 @@ export function fileNameFor(f, today = new Date()) {
   return `Umycs quotation ${who} ${today.toISOString().slice(0, 10)}.docx`;
 }
 
-/** Returns the filled .docx as a Buffer. */
-export function renderQuotation(data) {
-  const doc = new Docxtemplater(new PizZip(Buffer.from(TEMPLATE_B64, 'base64')), { paragraphLoop: true, linebreaks: true });
+/** Returns the filled .docx as a Buffer. region: 'EU' (Umycs BV, PJ) or 'USA' (for now a copy of EU). */
+export function renderQuotation(data, region = 'EU') {
+  const template = TEMPLATES[region] || TEMPLATES.EU;
+  const doc = new Docxtemplater(new PizZip(Buffer.from(template, 'base64')), { paragraphLoop: true, linebreaks: true });
   doc.render(data);
   return doc.getZip().generate({ type: 'nodebuffer', compression: 'DEFLATE' });
 }
