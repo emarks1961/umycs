@@ -9,6 +9,8 @@
 //    when they name exactly one customer (customer name, or the full name of one of its contacts), the meeting's
 //    folder content MOVES to <customer>/02 Meeting notes/<date title> and a "Meeting" Interaction is logged.
 //    Internal meetings (no single customer) stay in Umycs BV > Meetings.
+// 3. Dashboard links. With DASHBOARD_SECRET set, every client's secret dashboard link (client-dashboard.mjs)
+//    is written into Clients."Dashboard".
 //
 // Environment variables:
 //   MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET   Entra app with Microsoft Graph Sites.ReadWrite.All (application)
@@ -20,8 +22,10 @@
 //   MEETING_NOTES_SITE       optional, default umycsbio.sharepoint.com:/sites/UmycsBV
 //   MEETING_NOTES_FOLDER     optional, default Meetings
 //   MEETING_LOOKBACK_MINUTES optional, default 90
+//   DASHBOARD_SECRET         optional: long random text; turns on the client dashboard links
 //   DRY_RUN                  optional, "1" = log only
 
+import { dashboardUrl } from '../lib/client-dashboard.mjs';
 import { folderName, groupFor, SUBFOLDERS, docxText, meetingCustomer, meetingFolderName } from '../lib/client-folders.mjs';
 import { localStamp } from '../lib/email-crm-match.mjs';
 
@@ -221,6 +225,22 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
   }
 }
 
+// Writes each client's dashboard link (see client-dashboard.mjs) into Clients."Dashboard" when it differs.
+async function syncDashboardLinks(db, dry, stats) {
+  const secret = env('DASHBOARD_SECRET');
+  const site = env('URL');
+  if (!secret || !site) return;
+  const code = db.label === 'CRM USA' ? 'USA' : 'EU';
+  const rows = await db.sql('select _id, Dashboard from Clients limit 1000');
+  for (const r of rows) {
+    const url = dashboardUrl(site, secret, code, r._id);
+    if (r.Dashboard === url) continue;
+    if (dry) { console.log(`[dry run] ${db.label}: dashboard link for ${r._id}`); continue; }
+    await db.update('Clients', r._id, { Dashboard: url });
+    stats.dashboards++;
+  }
+}
+
 export default async () => {
   const dry = env('DRY_RUN') === '1';
   const parentPath = env('CLIENT_PARENT_FOLDER', 'General');
@@ -228,7 +248,7 @@ export default async () => {
     ['CRM & Sales', env('SEATABLE_TOKEN_EU'), env('CLIENT_SITE_EU', 'umycsbio.sharepoint.com:/sites/UmycsClients')],
     ['CRM USA', env('SEATABLE_TOKEN_USA'), env('CLIENT_SITE_USA', 'umycsbio.sharepoint.com:/sites/UmycsUSA')],
   ].filter(([, t]) => t);
-  const stats = { created: 0, moved: 0, notes: 0, filed: 0, errors: 0 };
+  const stats = { created: 0, moved: 0, notes: 0, filed: 0, dashboards: 0, errors: 0 };
   const g = graph(await graphToken());
   const dbs = [];
   for (const [label, token, site] of bases) {
@@ -237,6 +257,9 @@ export default async () => {
       dbs.push(db);
       await syncFolders(g, db, site, parentPath, dry, stats);
     } catch (e) { stats.errors++; console.error(`${label}:`, e.message); }
+  }
+  for (const db of dbs) {
+    try { await syncDashboardLinks(db, dry, stats); } catch (e) { stats.errors++; console.error(`${db.label} dashboard links:`, e.message); }
   }
   try { await fileMeetingNotes(g, dbs, dry, stats); } catch (e) { stats.errors++; console.error('Meeting notes:', e.message); }
   console.log('client-folders:', JSON.stringify(stats));
