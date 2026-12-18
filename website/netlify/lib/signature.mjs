@@ -60,7 +60,7 @@ const same = (a, b) => String(a).replace(/[\s.()-]/g, '').toLowerCase() === Stri
 
 /**
  * contact:  existing Contacts row { Name, Title, phone } or null (new sender at a known company)
- * customer: existing Customers row { Name, 'Company website', Country, Address } or null
+ * customer: existing Clients row { Name, 'Company website', Country, Address } or null
  * Returns { contact: {...fields to set}, customer: {...fields to set}, differences: [text] }
  */
 export function planUpdates(contact, customer, sig, senderEmail) {

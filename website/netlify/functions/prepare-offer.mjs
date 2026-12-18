@@ -56,7 +56,7 @@ export async function loadOffer(db, offerId) {
   const [contact] = await db.sql(`select _id, Name, email, Customer from Contacts where _id = '${sqlText(contactId)}'`);
   if (!contact?.email) throw new Error(`The contact ${display(row.Contact)} has no email address.`);
   const customerId = ids(contact.Customer)[0];
-  const [customer] = customerId ? await db.sql(`select _id, Name, Country from Customers where _id = '${sqlText(customerId)}'`) : [];
+  const [customer] = customerId ? await db.sql(`select _id, Name, Country from Clients where _id = '${sqlText(customerId)}'`) : [];
   // Products is a multiple-select of product names; a link to the portfolio table also works.
   const picked = Array.isArray(row.Products) ? row.Products : String(row.Products || '').split(',').map((s) => s.trim()).filter(Boolean);
   const productIds = ids(picked);

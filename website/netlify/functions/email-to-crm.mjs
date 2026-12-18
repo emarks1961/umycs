@@ -77,7 +77,7 @@ class Base {
   }
   async load() {
     const [customers, contacts, recent] = await Promise.all([
-      this.sql('select _id, Name, `Company website`, Country, Address from Customers limit 10000'),
+      this.sql('select _id, Name, `Company website`, Country, Address from Clients limit 10000'),
       this.sql('select _id, Name, Title, email, phone, Customer from Contacts limit 10000'),
       this.sql("select Notes from Interactions where Notes like '%Message-ID:%' and `Type` in ('Email in','Email out') limit 10000"),
     ]);
@@ -190,7 +190,7 @@ async function applySignature(b, m, from, hit, dry, stats) {
       stats.contactsFilled++;
     }
     if (customer && Object.keys(plan.customer).length) {
-      await b.update('Customers', customer._id, plan.customer);
+      await b.update('Clients', customer._id, plan.customer);
       Object.assign(customer, plan.customer);
       stats.customersFilled++;
     }

@@ -45,12 +45,12 @@ async function writeToCrm(db, f, payload) {
   const today = new Date().toISOString().slice(0, 10);
 
   const cust = await db.sql(
-    `select _id from Customers where Name = '${sqlText(f.company)}'` +
+    `select _id from Clients where Name = '${sqlText(f.company)}'` +
     (domain ? ` or \`Company website\` like '%${sqlText(domain)}%'` : '') + ' order by _ctime limit 1');
   let customerId = cust[0]?._id;
   const newCustomer = !customerId;
   if (newCustomer) {
-    customerId = await db.insert('Customers', {
+    customerId = await db.insert('Clients', {
       Name: f.company || f.name, Type: 'Prospect', Status: 'Prospect', Country: f.country,
       'Company website': domain, Notes: `Created from the website contact form on ${today}`,
     });

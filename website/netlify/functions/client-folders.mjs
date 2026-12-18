@@ -116,7 +116,7 @@ function graph(token) {
 }
 
 async function syncFolders(g, db, site, parentPath, dry, stats) {
-  const customers = await db.sql('select _id, Name, `Type`, `SharePoint folder` from Customers limit 1000');
+  const customers = await db.sql('select _id, Name, `Type`, `SharePoint folder` from Clients limit 1000');
   const wanted = customers.filter((c) => groupFor(c.Type) && folderName(c.Name));
   if (!wanted.length) return;
   const drive = await g.get(`/sites/${sitePath(site)}/drive?$select=id`);
@@ -133,7 +133,7 @@ async function syncFolders(g, db, site, parentPath, dry, stats) {
         if (current.parentReference.id === gf.id) continue; // already in the right group
         if (dry) { console.log(`[dry run] ${db.label}: would move ${current.name} to ${parentPath}/${grp}`); continue; }
         const moved = await g.move(drive.id, current.id, gf.id);
-        await db.update('Customers', c._id, { 'SharePoint folder': moved.webUrl });
+        await db.update('Clients', c._id, { 'SharePoint folder': moved.webUrl });
         stats.moved++;
         console.log(`${db.label}: moved ${c.Name} -> ${moved.webUrl}`);
         continue;
@@ -143,7 +143,7 @@ async function syncFolders(g, db, site, parentPath, dry, stats) {
       const gf = await groupFolder(grp);
       const f = await g.folder(drive.id, gf.id, name);
       for (const sub of SUBFOLDERS) await g.folder(drive.id, f.id, sub);
-      await db.update('Customers', c._id, { 'SharePoint folder': f.webUrl });
+      await db.update('Clients', c._id, { 'SharePoint folder': f.webUrl });
       stats.created++;
       console.log(`${db.label}: ${c.Name} -> ${f.webUrl}`);
     } catch (e) { stats.errors++; console.error(`${db.label} ${c.Name}:`, e.message); }
@@ -172,7 +172,7 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
   const contacts = [];
   for (const db of dbs) {
     const [cs, ps] = await Promise.all([
-      db.sql('select _id, Name, `SharePoint folder` from Customers limit 1000'),
+      db.sql('select _id, Name, `SharePoint folder` from Clients limit 1000'),
       db.sql('select Name, Customer from Contacts limit 10000'),
     ]);
     for (const c of cs) if (c['SharePoint folder']) customers.push({ key: `${db.label}|${c._id}`, Name: c.Name, db, id: c._id, url: c['SharePoint folder'] });
