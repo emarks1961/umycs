@@ -10,7 +10,8 @@
 //   SEATABLE_SERVER_URL                     optional, default https://cloud.seatable.io
 //   plus the variables of netlify/lib/reply-draft-run.mjs for the proposed reply (draft in PJ's mailbox or info@)
 
-import { BASES, regionFor, companyDomain, sqlText, fields, interactionRow, teamsMessage, draftNote } from '../lib/form-to-crm.mjs';
+import { BASES, regionFor, companyDomain, sqlText, fields, interactionRow, teamsMessage, draftNote, offerRowFromRequest } from '../lib/form-to-crm.mjs';
+import { wants } from '../lib/reply-draft.mjs';
 import { createReplyDraft } from '../lib/reply-draft-run.mjs';
 
 const env = (k, d) => process.env[k] ?? d;
@@ -66,7 +67,15 @@ async function writeToCrm(db, f, payload) {
   const interactionId = await db.insert('Interactions', interactionRow(f, payload.created_at, payload.id));
   await db.link('0000', 'deGa', 'J26r', interactionId, [customerId]); // Interactions.Customer
   await db.link('0000', 'lYb8', 'nG6T', interactionId, [contactId]);  // Interactions.Contact
-  return { newCustomer, newContact };
+  return { newCustomer, newContact, contactId };
+}
+
+/** Creates an Offers row for a quotation request; returns its offer number. */
+async function createOffer(db, base, f, contactId) {
+  const rowId = await db.insert('Offers', offerRowFromRequest(f));
+  if (contactId) await db.link(base.offers.table, 'lYb8', base.offers.contactLink, rowId, [contactId]); // Offers.Contact
+  const [row] = await db.sql(`select Offer from Offers where _id = '${sqlText(rowId)}'`);
+  return row?.Offer || '';
 }
 
 export default async (req) => {
@@ -77,11 +86,12 @@ export default async (req) => {
   const region = regionFor(f.country);
   const base = BASES[region];
 
-  let outcome;
+  let outcome, db, crm;
   try {
     const token = env(base.tokenVar);
     if (!token) throw new Error(`${base.tokenVar} is not set`);
-    const r = await writeToCrm(await seatable(token), f, payload);
+    db = await seatable(token);
+    const r = crm = await writeToCrm(db, f, payload);
     outcome = `Logged in ${base.label} as a Web request with a follow-up in 2 days` +
       `${r.newCustomer ? '; new Prospect created' : ''}${r.newContact ? '; new contact created' : ''}.`;
   } catch (e) {
@@ -89,9 +99,23 @@ export default async (req) => {
     outcome = `Could not log this in ${base.label} automatically (${e.message.slice(0, 120)}). Please add it by hand.`;
   }
 
-  // Proposed reply, saved as a draft (PJ's mailbox for Umycs Clients, info@ for Umycs USA) to review and send.
+  // A quotation needs delivery terms and freight cost first: it becomes an Offers row in the CRM, and
+  // "Prepare offer" there makes the complete draft. Other requests get a proposed reply right away,
+  // saved as a draft (PJ's mailbox for Umycs Clients, info@ for Umycs USA) to review and send.
   let draft = null;
-  try {
+  if (wants(f.request).quote && crm) {
+    try {
+      const offer = await createOffer(db, base, f, crm.contactId);
+      draft = {
+        note: `Quotation requested: open offer ${offer} in ${base.label} > Offers, fill in Delivery terms and ` +
+          `Cost of freight, then click Prepare offer. The draft with everything requested is made then.`,
+        offerUrl: `${base.url}?tid=${base.offers.table}`,
+      };
+    } catch (e) {
+      console.error('Offer row failed:', e.message);
+      draft = { note: `Quotation requested, but the offer could not be added to ${base.label} > Offers (${e.message.slice(0, 120)}). Please add it by hand.` };
+    }
+  } else try {
     const d = await createReplyDraft(f, region);
     draft = draftNote(d);
   } catch (e) {

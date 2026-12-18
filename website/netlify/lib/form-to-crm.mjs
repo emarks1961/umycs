@@ -10,12 +10,14 @@ export const BASES = {
     tokenVar: 'SEATABLE_TOKEN_USA',
     teamsVar: 'TEAMS_WEBHOOK_USA',
     url: 'https://cloud.seatable.io/workspace/120458/dtable/CRM%20USA/',
+    offers: { table: 'wKtZ', contactLink: 'AjWY' },
   },
   EU: {
     label: 'CRM & Sales',
     tokenVar: 'SEATABLE_TOKEN_EU',
     teamsVar: 'TEAMS_WEBHOOK_EU',
     url: 'https://cloud.seatable.io/workspace/120405/dtable/CRM%20%26%20Sales/',
+    offers: { table: 'jB71', contactLink: 'D2G1' },
   },
 };
 
@@ -79,6 +81,18 @@ export function offerInteractionRow(f, offerId, mailbox, now = new Date()) {
   };
 }
 
+/** Offers row for a website request that asks for a quotation (finished in the CRM, then "Prepare offer"). */
+export function offerRowFromRequest(f) {
+  const split = (s) => String(s || '').split(',').map((x) => x.trim()).filter(Boolean);
+  return {
+    Products: split(f.product),
+    Send: split(f.request),
+    Source: 'Website request',
+    'Customer message': f.message || '',
+    Status: 'New',
+  };
+}
+
 /** Message for a Teams "Workflows" webhook (Post to a channel when a webhook request is received). */
 export function teamsMessage(f, base, outcome, draft = null) {
   const facts = [
@@ -104,8 +118,9 @@ export function teamsMessage(f, base, outcome, draft = null) {
         body,
         actions: [
           ...(draft?.webLink ? [{ type: 'Action.OpenUrl', title: 'Review draft reply', url: draft.webLink }] : []),
+          ...(draft?.offerUrl ? [{ type: 'Action.OpenUrl', title: 'Open the offer in the CRM', url: draft.offerUrl }] : []),
           { type: 'Action.OpenUrl', title: `Open ${base.label}`, url: base.url },
-          ...(!draft?.webLink && f.email ? [{ type: 'Action.OpenUrl', title: 'Reply by email', url: `mailto:${f.email}?subject=${encodeURIComponent('Your request to Umycs')}` }] : []),
+          ...(!draft?.webLink && !draft?.offerUrl && f.email ? [{ type: 'Action.OpenUrl', title: 'Reply by email', url: `mailto:${f.email}?subject=${encodeURIComponent('Your request to Umycs')}` }] : []),
         ],
       },
     }],
