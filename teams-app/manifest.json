@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "9321656c-0d28-45b0-ac1c-69ce087f96df",
+  "developer": {
+    "name": "Umycs BV",
+    "websiteUrl": "https://umycs.netlify.app",
+    "privacyUrl": "https://umycs.netlify.app/privacy",
+    "termsOfUseUrl": "https://umycs.netlify.app/privacy"
+  },
+  "name": { "short": "Umycs dashboard", "full": "Umycs client dashboard" },
+  "description": {
+    "short": "One-page CRM summary of a client, inside Teams.",
+    "full": "Shows the key CRM information of one client (details, follow-ups, contacts, opportunities, offers and recent interactions) as a tab in the client's channel. Paste the client's Dashboard link from the CRM when adding the tab."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#6B6B6B",
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://umycs.netlify.app/teams/config.html",
+      "canUpdateConfiguration": true,
+      "scopes": ["team", "groupChat"],
+      "context": ["channelTab", "privateChatTab", "meetingChatTab"]
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["umycs.netlify.app"]
+}
