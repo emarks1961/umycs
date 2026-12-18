@@ -27,6 +27,8 @@ export const config = { schedule: '20 * * * *' };
 
 const env = (k, d) => process.env[k] ?? d;
 const GRAPH = 'https://graph.microsoft.com/v1.0';
+// Graph addresses a site by path as host:/sites/Name: (the closing colon is required before /drive).
+const sitePath = (site) => (site.includes(':/') && !site.endsWith(':') ? `${site}:` : site);
 
 async function json(res, what) {
   const text = await res.text();
@@ -101,7 +103,7 @@ async function syncFolders(g, db, site, parentPath, dry, stats) {
   const customers = await db.sql('select _id, Name, `Type`, `SharePoint folder` from Customers limit 1000');
   const wanted = customers.filter((c) => groupFor(c.Type) && folderName(c.Name));
   if (!wanted.length) return;
-  const drive = await g.get(`/sites/${site}/drive?$select=id`);
+  const drive = await g.get(`/sites/${sitePath(site)}/drive?$select=id`);
   const parent = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(parentPath)}?$select=id`);
   const groups = {};
   const groupFolder = async (grp) => (groups[grp] ??= await g.folder(drive.id, parent.id, grp));
@@ -136,7 +138,7 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
   const site = env('MEETING_NOTES_SITE', 'umycsbio.sharepoint.com:/sites/UmycsBV');
   const folderPath = env('MEETING_NOTES_FOLDER', 'Meeting notes');
   const since = Date.now() - Number(env('MEETING_LOOKBACK_MINUTES', 90)) * 60000;
-  const drive = await g.get(`/sites/${site}/drive?$select=id`);
+  const drive = await g.get(`/sites/${sitePath(site)}/drive?$select=id`);
   const list = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(folderPath)}:/children?$select=id,name,createdDateTime,webUrl,file&$top=200`);
   const files = (list.value || []).filter((f) => f.file && /\.docx$/i.test(f.name) && Date.parse(f.createdDateTime) >= since);
   if (!files.length) return;
