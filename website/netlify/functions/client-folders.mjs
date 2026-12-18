@@ -1,9 +1,12 @@
-// Hourly: give every CRM customer with Type "Client" its own folder in Teams, and link it in the CRM.
+// Hourly (minute 20): customer folders in Teams, grouped by CRM Type, and filing of meeting notes.
 //
-// For each base (CRM & Sales -> team Umycs Clients, CRM USA -> team Umycs USA) it looks for Customers with
-// Type = Client and an empty "SharePoint folder". It creates <General channel folder>/<customer name> with the
-// standard subfolders, or reuses the folder when it already exists, and writes the folder's link into the CRM.
-// The folder then shows under the team's General channel > Files.
+// 1. Folders. CRM & Sales -> team Umycs Clients, CRM USA -> team Umycs USA. Every Customer whose Type is
+//    Client, Supplier, Lab or Partner gets General/<Clients|Suppliers|Labs|Partners>/<customer name> with the
+//    standard subfolders, and the link in "SharePoint folder". An existing folder is reused; when the Type
+//    changes, the folder (with its files) moves to the new group and the link is updated. Prospects get none.
+// 2. Meeting notes. New .docx files in Umycs BV > Meeting notes (the automatic Teams meeting notes) are read;
+//    when they name exactly one customer (customer name, or the full name of one of its contacts), a copy goes
+//    to that customer's "02 Meeting notes" and a "Meeting" Interaction is logged in the CRM.
 //
 // Environment variables:
 //   MS_TENANT_ID, MS_CLIENT_ID, MS_CLIENT_SECRET   Entra app with Microsoft Graph Sites.ReadWrite.All (application)
@@ -12,9 +15,13 @@
 //   CLIENT_SITE_EU           optional, default umycsbio.sharepoint.com:/sites/UmycsClients
 //   CLIENT_SITE_USA          optional, default umycsbio.sharepoint.com:/sites/UmycsUSA
 //   CLIENT_PARENT_FOLDER     optional, default General (the General channel's folder)
+//   MEETING_NOTES_SITE       optional, default umycsbio.sharepoint.com:/sites/UmycsBV
+//   MEETING_NOTES_FOLDER     optional, default Meeting notes
+//   MEETING_LOOKBACK_MINUTES optional, default 90
 //   DRY_RUN                  optional, "1" = log only
 
-import { folderName, SUBFOLDERS } from '../lib/client-folders.mjs';
+import { folderName, groupFor, SUBFOLDERS, docxText, meetingCustomer } from '../lib/client-folders.mjs';
+import { localStamp } from '../lib/email-crm-match.mjs';
 
 export const config = { schedule: '20 * * * *' };
 
@@ -41,25 +48,136 @@ async function seatable(apiToken, label) {
   const j = await json(await fetch(`${server}/api/v2.1/dtable/app-access-token/`, { headers: { Authorization: `Token ${apiToken}` } }), `SeaTable ${label}`);
   const api = `${server}/api-gateway/api/v2/dtables/${j.dtable_uuid}`;
   const headers = { Authorization: `Bearer ${j.access_token}`, 'Content-Type': 'application/json' };
+  const call = async (method, path, body, what) => json(await fetch(api + path, { method, headers, body: JSON.stringify(body) }), `${what} ${label}`);
   return {
-    sql: async (sql) => (await json(await fetch(`${api}/sql/`, { method: 'POST', headers, body: JSON.stringify({ sql, convert_keys: true }) }), `SQL ${label}`)).results || [],
-    update: async (id, row) => json(await fetch(`${api}/rows/`, { method: 'PUT', headers, body: JSON.stringify({ table_name: 'Customers', updates: [{ row_id: id, row }] }) }), `Update ${label}`),
+    label,
+    sql: async (sql) => (await call('POST', '/sql/', { sql, convert_keys: true }, 'SQL')).results || [],
+    update: (table, id, row) => call('PUT', '/rows/', { table_name: table, updates: [{ row_id: id, row }] }, `Update ${table}`),
+    insert: async (table, row) => (await call('POST', '/rows/', { table_name: table, rows: [row] }, `Insert ${table}`)).row_ids?.[0]?._id,
+    link: (tableId, otherId, linkId, id, ids) => call('POST', '/links/', { table_id: tableId, other_table_id: otherId, link_id: linkId, other_rows_ids_map: { [id]: ids } }, 'Link'),
   };
 }
 
 function graph(token) {
   const h = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
-  return {
+  const g = {
     get: async (path) => json(await fetch(GRAPH + path, { headers: h }), `GET ${path}`),
+    bytes: async (path) => {
+      const r = await fetch(GRAPH + path, { headers: { Authorization: h.Authorization } });
+      if (!r.ok) throw new Error(`GET ${path}: HTTP ${r.status}`);
+      return Buffer.from(await r.arrayBuffer());
+    },
+    child: async (driveId, parentId, name) => {
+      try { return await g.get(`/drives/${driveId}/items/${parentId}:/${encodeURIComponent(name)}`); } catch (e) { if (e.status === 404) return null; throw e; }
+    },
     // Create a folder; when it exists already, return the existing one.
     folder: async (driveId, parentId, name) => {
       const r = await fetch(`${GRAPH}/drives/${driveId}/items/${parentId}/children`, {
         method: 'POST', headers: h, body: JSON.stringify({ name, folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }),
       });
-      if (r.status === 409) return json(await fetch(`${GRAPH}/drives/${driveId}/items/${parentId}:/${encodeURIComponent(name)}`, { headers: h }), `GET ${name}`);
+      if (r.status === 409) return g.child(driveId, parentId, name);
       return json(r, `Create folder ${name}`);
     },
+    move: async (driveId, itemId, newParentId) => json(await fetch(`${GRAPH}/drives/${driveId}/items/${itemId}`, {
+      method: 'PATCH', headers: h, body: JSON.stringify({ parentReference: { id: newParentId } }),
+    }), 'Move folder'),
+    // Item behind a SharePoint web link.
+    byUrl: async (url) => {
+      const id = 'u!' + Buffer.from(url).toString('base64').replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+      try { return await g.get(`/shares/${id}/driveItem?$select=id,name,webUrl,parentReference,folder`); } catch (e) { if (e.status === 404) return null; throw e; }
+    },
+    copy: async (driveId, itemId, target, name) => {
+      const r = await fetch(`${GRAPH}/drives/${driveId}/items/${itemId}/copy?@microsoft.graph.conflictBehavior=fail`, {
+        method: 'POST', headers: h, body: JSON.stringify({ parentReference: { driveId: target.driveId, id: target.id }, name }),
+      });
+      if (r.status !== 202 && r.status !== 409) await json(r, `Copy ${name}`);
+      return r.status;
+    },
   };
+  return g;
+}
+
+async function syncFolders(g, db, site, parentPath, dry, stats) {
+  const customers = await db.sql('select _id, Name, `Type`, `SharePoint folder` from Customers limit 1000');
+  const wanted = customers.filter((c) => groupFor(c.Type) && folderName(c.Name));
+  if (!wanted.length) return;
+  const drive = await g.get(`/sites/${site}/drive?$select=id`);
+  const parent = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(parentPath)}?$select=id`);
+  const groups = {};
+  const groupFolder = async (grp) => (groups[grp] ??= await g.folder(drive.id, parent.id, grp));
+  for (const c of wanted) {
+    const grp = groupFor(c.Type);
+    const name = folderName(c.Name);
+    try {
+      const current = c['SharePoint folder'] ? await g.byUrl(c['SharePoint folder']) : null;
+      if (current && current.parentReference?.driveId === drive.id) {
+        const gf = await groupFolder(grp);
+        if (current.parentReference.id === gf.id) continue; // already in the right group
+        if (dry) { console.log(`[dry run] ${db.label}: would move ${current.name} to ${parentPath}/${grp}`); continue; }
+        const moved = await g.move(drive.id, current.id, gf.id);
+        await db.update('Customers', c._id, { 'SharePoint folder': moved.webUrl });
+        stats.moved++;
+        console.log(`${db.label}: moved ${c.Name} -> ${moved.webUrl}`);
+        continue;
+      }
+      if (current) continue; // a folder somewhere else (another site): leave it as the user set it
+      if (dry) { console.log(`[dry run] ${db.label}: would create ${parentPath}/${grp}/${name}`); continue; }
+      const gf = await groupFolder(grp);
+      const f = await g.folder(drive.id, gf.id, name);
+      for (const sub of SUBFOLDERS) await g.folder(drive.id, f.id, sub);
+      await db.update('Customers', c._id, { 'SharePoint folder': f.webUrl });
+      stats.created++;
+      console.log(`${db.label}: ${c.Name} -> ${f.webUrl}`);
+    } catch (e) { stats.errors++; console.error(`${db.label} ${c.Name}:`, e.message); }
+  }
+}
+
+async function fileMeetingNotes(g, dbs, dry, stats) {
+  const site = env('MEETING_NOTES_SITE', 'umycsbio.sharepoint.com:/sites/UmycsBV');
+  const folderPath = env('MEETING_NOTES_FOLDER', 'Meeting notes');
+  const since = Date.now() - Number(env('MEETING_LOOKBACK_MINUTES', 90)) * 60000;
+  const drive = await g.get(`/sites/${site}/drive?$select=id`);
+  const list = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(folderPath)}:/children?$select=id,name,createdDateTime,webUrl,file&$top=200`);
+  const files = (list.value || []).filter((f) => f.file && /\.docx$/i.test(f.name) && Date.parse(f.createdDateTime) >= since);
+  if (!files.length) return;
+
+  // Customers of both bases that have a folder, with their contacts.
+  const customers = [];
+  const contacts = [];
+  for (const db of dbs) {
+    const [cs, ps] = await Promise.all([
+      db.sql('select _id, Name, `SharePoint folder` from Customers limit 1000'),
+      db.sql('select Name, Customer from Contacts limit 10000'),
+    ]);
+    for (const c of cs) if (c['SharePoint folder']) customers.push({ key: `${db.label}|${c._id}`, Name: c.Name, db, id: c._id, url: c['SharePoint folder'] });
+    for (const p of ps) contacts.push({ Name: p.Name, customerKeys: (p.Customer || []).map((l) => `${db.label}|${l.row_id || l}`) });
+  }
+  for (const f of files) {
+    stats.notes++;
+    try {
+      const text = docxText(await g.bytes(`/drives/${drive.id}/items/${f.id}/content`));
+      const key = meetingCustomer(f.name, text, customers, contacts);
+      if (!key) { console.log(`Meeting notes "${f.name}": no single customer recognised`); continue; }
+      const c = customers.find((x) => x.key === key);
+      const logged = await c.db.sql(`select _id from Interactions where Notes like '%${f.id}%' limit 1`);
+      if (logged.length) continue;
+      const folder = await g.byUrl(c.url);
+      const target = folder && await g.child(folder.parentReference.driveId, folder.id, '02 Meeting notes');
+      if (!target) { stats.errors++; console.error(`Meeting notes "${f.name}": no 02 Meeting notes folder for ${c.Name}`); continue; }
+      if (dry) { console.log(`[dry run] meeting notes "${f.name}" -> ${c.Name}`); continue; }
+      await g.copy(drive.id, f.id, { driveId: folder.parentReference.driveId, id: target.id }, f.name);
+      const row = await c.db.insert('Interactions', {
+        Type: 'Meeting',
+        'Date and time': localStamp(f.createdDateTime),
+        Subject: f.name.replace(/\.docx$/i, '').slice(0, 250),
+        Summary: text.slice(0, 1500),
+        Notes: `Meeting notes filed automatically in ${c.Name} > 02 Meeting notes.\nOriginal: ${f.webUrl}\nFile id: ${f.id}`,
+      });
+      await c.db.link('0000', 'deGa', 'J26r', row, [c.id]); // Interactions.Customer
+      stats.filed++;
+      console.log(`Meeting notes "${f.name}" -> ${c.Name}`);
+    } catch (e) { stats.errors++; console.error(`Meeting notes "${f.name}":`, e.message); }
+  }
 }
 
 export default async () => {
@@ -69,30 +187,16 @@ export default async () => {
     ['CRM & Sales', env('SEATABLE_TOKEN_EU'), env('CLIENT_SITE_EU', 'umycsbio.sharepoint.com:/sites/UmycsClients')],
     ['CRM USA', env('SEATABLE_TOKEN_USA'), env('CLIENT_SITE_USA', 'umycsbio.sharepoint.com:/sites/UmycsUSA')],
   ].filter(([, t]) => t);
-  const stats = { clients: 0, created: 0, errors: 0 };
-  let g;
+  const stats = { created: 0, moved: 0, notes: 0, filed: 0, errors: 0 };
+  const g = graph(await graphToken());
+  const dbs = [];
   for (const [label, token, site] of bases) {
     try {
       const db = await seatable(token, label);
-      const todo = await db.sql("select _id, Name, `SharePoint folder` from Customers where `Type` = 'Client' limit 1000");
-      const missing = todo.filter((c) => !c['SharePoint folder'] && folderName(c.Name));
-      stats.clients += missing.length;
-      if (!missing.length) continue;
-      g ??= graph(await graphToken());
-      const drive = await g.get(`/sites/${site}/drive?$select=id`);
-      const parent = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(parentPath)}?$select=id`);
-      for (const c of missing) {
-        const name = folderName(c.Name);
-        if (dry) { console.log(`[dry run] ${label}: would create ${parentPath}/${name}`); continue; }
-        try {
-          const f = await g.folder(drive.id, parent.id, name);
-          for (const sub of SUBFOLDERS) await g.folder(drive.id, f.id, sub);
-          await db.update(c._id, { 'SharePoint folder': f.webUrl });
-          stats.created++;
-          console.log(`${label}: ${c.Name} -> ${f.webUrl}`);
-        } catch (e) { stats.errors++; console.error(`${label} ${c.Name}:`, e.message); }
-      }
+      dbs.push(db);
+      await syncFolders(g, db, site, parentPath, dry, stats);
     } catch (e) { stats.errors++; console.error(`${label}:`, e.message); }
   }
+  try { await fileMeetingNotes(g, dbs, dry, stats); } catch (e) { stats.errors++; console.error('Meeting notes:', e.message); }
   console.log('client-folders:', JSON.stringify(stats));
 };
