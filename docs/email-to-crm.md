@@ -21,6 +21,24 @@ Clients in **CRM USA** get their emails in CRM USA; all others in **CRM & Sales*
 The Interaction gets the subject, the new part of the email text (quoted history removed, max 1,500 characters),
 the date, links to the Customer and Contact, and in Notes the mailbox, From, To and Message-ID.
 
+## Contact details from email signatures
+
+When `ANTHROPIC_API_KEY` is set (the same key as the reply drafts), every incoming client email is also read by
+Claude for the sender's **signature**:
+
+| Signature shows | CRM |
+|---|---|
+| Name, job title, phone (or mobile) | fills **Name**, **Title**, **phone** of the Contact when empty |
+| Address, country, website | fills **Address**, **Country**, **Company website** of the Customer when empty (website only if it is the sender's own email domain) |
+| A value that differs from the CRM | **not changed**; listed under "Check (not changed)" in the Interaction's Notes |
+| A new person at a known customer domain (e.g. a new colleague of a client) | a **new Contact** is created and linked to that Customer |
+
+Existing CRM values are never overwritten, so a person stays in charge of corrections. Free-mail senders
+(gmail, outlook.com, ...) never create new contacts, and neither do no-reply/newsletter addresses.
+Every change is written in the Interaction's Notes ("Contact filled from the signature: ...").
+Switch it off with `SIGNATURE_UPDATES` = `0`. With `DRY_RUN=1` the planned changes are only logged.
+Cost: one small Claude call per client sender per hour, roughly 1 euro cent per email.
+
 ## One-time setup
 
 1. **Microsoft Entra** (admin centre > App registrations > *Umycs meeting notes (Make)*):

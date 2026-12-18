@@ -88,3 +88,13 @@ and sets the offer's Status to "Draft created". A row is processed once; set Sta
 `website/netlify/assets/quotation-template-eu.docx` (Umycs BV, PJ) and `quotation-template-usa.docx`
 (for now a copy; later Ryan's name and the USA office). After editing one, run
 `node scripts/embed-quotation-template.mjs` in `website/` and commit both files.
+
+## Quotations: delivery terms, freight and currency
+
+A website request that asks for **A quotation** gets no immediate draft. Instead the function adds a row to
+**Offers** (Source "Website request", the customer's products, options and message, Status New) and the Teams
+card links to it. The team fills in **Delivery terms** (Incoterms 2020) and **Cost of freight**, then clicks
+**Prepare offer**: one draft with the datasheets, sample list and the Word quotation, all filled in.
+
+Umycs Clients quotes in euro (PDM Financial view `Price (EUR/kg)`), Umycs USA in US dollars
+(`Price (USD/kg)`, to be filled in the PDM; empty prices show as "to be confirmed").

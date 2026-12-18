@@ -41,9 +41,11 @@ async function pdm() {
   };
 }
 
-async function loadPrices(db) {
-  const rows = await db.sql('select `Product name`, `Price (EUR/kg)` from `Financial view` limit 1000');
-  return rows.map((r) => ({ name: r['Product name']?.[0]?.display_value || '', price: Number(r['Price (EUR/kg)']) }));
+// Umycs Clients quotes the EUR price, Umycs USA the USD price (column "Price (USD/kg)" in the PDM Financial view).
+async function loadPrices(db, region) {
+  const col = region === 'USA' ? 'Price (USD/kg)' : 'Price (EUR/kg)';
+  const rows = await db.sql(`select \`Product name\`, \`${col}\` from \`Financial view\` limit 1000`);
+  return rows.map((r) => ({ name: r['Product name']?.[0]?.display_value || '', price: Number(r[col]) }));
 }
 
 // Datasheet PDFs: file column "Document" in the PDM's TPDS view (filled by the TPDS script).
@@ -100,8 +102,11 @@ async function graphToken() {
   return (await json(await fetch(`https://login.microsoftonline.com/${env('MS_TENANT_ID')}/oauth2/v2.0/token`, { method: 'POST', body }), 'Graph token')).access_token;
 }
 
-/** Returns { webLink, mailbox, attached, missingSheets, missingPrices } or throws. region: 'EU' or 'USA'. */
-export async function createReplyDraft(f, region = 'EU') {
+/**
+ * Returns { webLink, mailbox, attached, missingSheets, missingPrices } or throws. region: 'EU' or 'USA'.
+ * quote: { terms, freight } from the CRM's Offers row, filled into the quotation.
+ */
+export async function createReplyDraft(f, region = 'EU', quote = {}) {
   const w = wants(f.request);
   if (!w.info && !w.samples && !w.quote && !f.message) return null;
   const products = splitProducts(f.product);
@@ -109,7 +114,7 @@ export async function createReplyDraft(f, region = 'EU') {
 
   const [cover, prices, sheets] = await Promise.all([
     coverText(f, products, w),
-    w.quote && db ? loadPrices(db).catch((e) => { console.error(e.message); return []; }) : [],
+    w.quote && db ? loadPrices(db, region).catch((e) => { console.error(e.message); return []; }) : [],
     w.info && db && products.length ? loadDatasheets(db, products).catch((e) => { console.error(e.message); return { attachments: [], missing: products }; })
       : { attachments: [], missing: w.info && !db ? products : [] },
   ]);
@@ -120,7 +125,7 @@ export async function createReplyDraft(f, region = 'EU') {
   if (w.quote && products.length) {
     // The quotation goes out as a Word file from the Umycs template, so the team can adjust it before sending.
     try {
-      const docx = renderQuotation(quotationData(f, products, prices, catalog), region);
+      const docx = renderQuotation(quotationData(f, products, prices, catalog, new Date(), { ...quote, region }), region);
       attachments.unshift({ name: fileNameFor(f), contentBytes: docx.toString('base64'),
         contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
       sections.push(quoteNote(products.filter((p) => !priceFor(p, prices))));

@@ -11,17 +11,32 @@ import * as TEMPLATES from './quotation-template.mjs';
 export const VALID_DAYS = 30;
 
 const ddmmyy = (d) => [d.getDate(), d.getMonth() + 1, d.getFullYear() % 100].map((n) => String(n).padStart(2, '0')).join('.');
-const eur = (n) => n.toFixed(2).replace('.', ',');
+// Umycs Clients quotes in euro, Umycs USA in US dollars.
+export const CURRENCY = {
+  EU: { symbol: '€', name: 'Euro', amount: (n) => n.toFixed(2).replace('.', ','), money: (n) => `€ ${n.toFixed(2).replace('.', ',')}` },
+  USA: { symbol: '$', name: 'US Dollar', amount: (n) => n.toFixed(2), money: (n) => `$${n.toFixed(2)}` },
+};
 
-/** Template values for the request (pure, tested). */
-export function quotationData(f, products, prices, catalog, today = new Date()) {
+/** "CPT (Carriage Paid To)" -> "CPT according to Incoterms 2020"; empty -> "To be confirmed". */
+export function termsText(terms) {
+  const code = String(terms || '').trim().split(/[\s(]/)[0].toUpperCase();
+  return code ? `${code} according to Incoterms 2020` : 'To be confirmed';
+}
+
+/**
+ * Template values for the request (pure, tested).
+ * opts: { region: 'EU' | 'USA', terms: delivery terms from the CRM, freight: cost of freight (number) }
+ */
+export function quotationData(f, products, prices, catalog, today = new Date(), opts = {}) {
+  const cur = CURRENCY[opts.region] || CURRENCY.EU;
+  const freight = opts.freight === '' || opts.freight == null ? NaN : Number(opts.freight);
   const until = new Date(today.getTime() + VALID_DAYS * 86_400_000);
   const items = products.map((name) => {
     const info = catalog.find((p) => nameKey(p.name) === nameKey(name)) || {};
     const price = priceFor(name, prices);
     return {
       name: info.name || name,
-      price: price ? eur(price) : 'to be confirmed',
+      price: price ? cur.amount(price) : 'to be confirmed',
       annual: '',
       moq: '',
       remarks: info.packSize ? `Pack size: ${info.packSize}` : '',
@@ -39,6 +54,10 @@ export function quotationData(f, products, prices, catalog, today = new Date()) 
     intro: `our prices for the Nutrycs® products you asked about.`,
     note: missing ? 'Prices marked "to be confirmed" will follow shortly.' : '',
     validity: `${ddmmyy(today)} - ${ddmmyy(until)}`,
+    cur: cur.symbol,
+    currency: cur.name,
+    terms: termsText(opts.terms),
+    freight: Number.isFinite(freight) ? cur.money(freight) : 'To be confirmed',
     items,
   };
 }

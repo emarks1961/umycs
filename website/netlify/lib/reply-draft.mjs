@@ -70,7 +70,8 @@ export function userPrompt(f, products, catalog) {
     `Products:\n${productFacts(products, catalog) || '- none selected'}`,
     f.origin === 'offer'
       ? `This is not a reply: our colleague is sending this on his own initiative. Write it as a proactive offer, not as thanks for a request.\nNotes from our colleague (guidance only, do not quote them):\n${f.message || '(none)'}`
-      : `Message from the customer:\n${f.message || '(no message)'}`,
+      : `Message from the customer:\n${f.message || '(no message)'}` +
+        (f.guidance ? `\n\nNotes from our colleague (guidance only, do not quote them):\n${f.guidance}` : ''),
   ].join('\n\n');
 }
 

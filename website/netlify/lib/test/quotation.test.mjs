@@ -47,3 +47,25 @@ test('both templates render and have no date in the footer', () => {
     assert.ok(footer.includes('PAGE'), `${region}: page number kept`);
   }
 });
+
+test('currency, delivery terms and freight per team', async () => {
+  const { termsText } = await import('../quotation.mjs');
+  assert.equal(termsText('CPT (Carriage Paid To)'), 'CPT according to Incoterms 2020');
+  assert.equal(termsText(''), 'To be confirmed');
+  const eu = quotationData(f, ['Nutrycs® PMA 101'], prices, catalog, today, { region: 'EU', terms: 'EXW (Ex Works)', freight: 250 });
+  assert.deepEqual([eu.cur, eu.currency, eu.terms, eu.freight, eu.items[0].price], ['€', 'Euro', 'EXW according to Incoterms 2020', '€ 250,00', '6,94']);
+  const us = quotationData(f, ['Nutrycs® PMA 101'], prices, catalog, today, { region: 'USA', terms: 'DAP (Delivered at Place)', freight: 0 });
+  assert.deepEqual([us.cur, us.currency, us.freight, us.items[0].price], ['$', 'US Dollar', '$0.00', '6.94']);
+  assert.equal(quotationData(f, [], prices, catalog, today, { region: 'USA' }).freight, 'To be confirmed');
+  const buf = renderQuotation(us, 'USA');
+  const dir = mkdtempSync(join(tmpdir(), 'q-'));
+  writeFileSync(join(dir, 'q.docx'), buf);
+  let xml;
+  try { xml = execFileSync('unzip', ['-p', join(dir, 'q.docx'), 'word/document.xml']).toString(); } catch { return; }
+  const text = xml.replace(/<[^>]+>/g, '');
+  assert.match(text, /Price\s*\(\$\/kg\)/);
+  assert.match(text, /US Dollar/);
+  assert.match(text, /DAP according to Incoterms 2020/);
+  assert.match(text, /Cost of Freight\$0\.00/);
+  assert.ok(!/[{}]/.test(text), 'no tags left');
+});

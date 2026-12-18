@@ -21,3 +21,10 @@ test('offer texts are proactive, not a reply', () => {
   const card = teamsMessage(f, BASES.EU, 'ok', null);
   assert.equal(card.attachments[0].content.body[0].text, 'Offer prepared for Brew NV by Pieter-Jan');
 });
+
+test('a website quotation request becomes an Offers row', async () => {
+  const { offerRowFromRequest } = await import('../form-to-crm.mjs');
+  const r = offerRowFromRequest({ product: 'Nutrycs® PMA 101, Nutrycs® ADCB 101', request: 'Product samples, A quotation', message: 'Price for 1 t?' });
+  assert.deepEqual(r, { Products: ['Nutrycs® PMA 101', 'Nutrycs® ADCB 101'], Send: ['Product samples', 'A quotation'],
+    Source: 'Website request', 'Customer message': 'Price for 1 t?', Status: 'New' });
+});

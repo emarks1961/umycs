@@ -65,17 +65,22 @@ export async function loadOffer(db, offerId) {
     : picked.filter((p) => typeof p === 'string');
   const send = Array.isArray(row.Send) ? row.Send : String(row.Send || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!send.length) throw new Error(`Offer ${offerId}: tick at least one option under Send (information, samples or quotation).`);
+  // An offer made from a website request replies to the customer's message; our own Notes only guide the text.
+  const fromWebsite = display(row.Source) === 'Website request';
+  const notes = String(row.Notes || '').trim();
   const f = {
-    origin: 'offer',
+    origin: fromWebsite ? 'web' : 'offer',
     name: contact.Name || '',
     email: String(contact.email).toLowerCase(),
     company: customer?.Name || '',
     country: display(customer?.Country),
     product: products.join(', '),
     request: send.join(', '),
-    message: String(row.Notes || '').trim(),
+    message: fromWebsite ? String(row['Customer message'] || '').trim() : notes,
+    guidance: fromWebsite ? notes : '',
   };
-  return { row, f, customerId, contactId: contact._id };
+  const quote = { terms: display(row['Delivery terms']), freight: row['Cost of freight'] };
+  return { row, f, quote, customerId, contactId: contact._id };
 }
 
 function page(title, body, ok = true) {
@@ -112,7 +117,7 @@ export default async (req) => {
   const mailbox = mailboxFor(region);
   let d;
   try {
-    d = await createReplyDraft(f, region);
+    d = await createReplyDraft(f, region, offer.quote);
     if (!d) throw new Error('Nothing to prepare: tick at least one option under Send.');
   } catch (e) {
     console.error(`prepare-offer ${offerId} draft:`, e.message);
@@ -135,7 +140,7 @@ export default async (req) => {
 
   const hook = env(base.teamsVar);
   if (hook) {
-    await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(teamsMessage(f, base, logged, note)) })
+    await fetch(hook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(teamsMessage({ ...f, origin: 'offer' }, base, logged, note)) })
       .then(async (r) => { if (!r.ok) console.error(`Teams post failed: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`); })
       .catch((e) => console.error('Teams post failed:', e.message));
   }
