@@ -22,6 +22,7 @@
 //                           Customer fields (never overwrites; differences are listed in the Interaction's Notes).
 //                           A new sender at a known customer domain becomes a new Contact.
 //   SIGNATURE_UPDATES       optional, "0" = switch the signature reading off
+//   TIME_BUDGET_MS          optional, default 8000: stop processing after this and continue next run
 
 import Anthropic from '@anthropic-ai/sdk';
 import { buildIndex, matchAddresses, cleanBody, isInternal, localStamp, domainOf, FREEMAIL } from '../lib/email-crm-match.mjs';
@@ -240,7 +241,11 @@ export default async () => {
 
   const stats = { emails: 0, private: 0, internalOnly: 0, noMatch: 0, duplicate: 0, written: 0, newContacts: 0, contactsFilled: 0, customersFilled: 0, errors: 0 };
   const handled = new Set();
+  // The scheduler gives up (and retries) after about 15 s. A retry overlapping a still-running run writes
+  // duplicates, so stop well before that; the rest is picked up next hour (the Message-ID check skips what is done).
+  const budget = Number(env('TIME_BUDGET_MS', 8000));
   for (const m of mailLists.flat()) {
+    if (Date.now() - started > budget) { stats.stoppedEarly = true; break; }
     stats.emails++;
     const mid = (m.internetMessageId || '').replace(/^<|>$/g, '');
     if (!mid || handled.has(mid)) { stats.duplicate++; continue; }
