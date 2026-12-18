@@ -6,12 +6,12 @@ The Netlify scheduled function `website/netlify/functions/client-folders.mjs` ru
 
 | CRM | Team | Folder |
 |---|---|---|
-| CRM & Sales | Umycs Clients | General > *Clients / Suppliers / Labs / Partners* > customer name |
-| CRM USA | Umycs USA | General > *Clients / Suppliers / Labs / Partners* > customer name |
+| CRM & Sales | Umycs Clients | General > *Clients / Prospects / Suppliers / Labs / Partners / Other* > customer name |
+| CRM USA | Umycs USA | General > *Clients / Prospects / Suppliers / Labs / Partners / Other* > customer name |
 
 Every Customer with **Type** Client, Supplier, Lab or Partner gets a folder with the subfolders
 `01 Correspondence`, `02 Meeting notes`, `03 Quotes and contracts`, `04 Technical documents`,
-and the link in its **SharePoint folder** column. Prospects get no folder (change Type when they become a client).
+and the link in its **SharePoint folder** column. Every customer gets a folder: Prospects under **Prospects**, customers without a Type under **Other**. When the Type changes (a prospect becomes a client), the folder moves to the new group.
 
 - A folder that already exists is reused.
 - When the Type changes, the folder moves to the new group **with all its files**, and the CRM link is updated.

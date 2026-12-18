@@ -4,9 +4,9 @@ import PizZip from 'pizzip';
 // Folder layout for a customer, the same as the first four client folders in Umycs Clients > General.
 export const SUBFOLDERS = ['01 Correspondence', '02 Meeting notes', '03 Quotes and contracts', '04 Technical documents'];
 
-// CRM Type -> group folder under General. Prospects (and empty types) get no folder.
-export const GROUPS = { Client: 'Clients', Supplier: 'Suppliers', Lab: 'Labs', Partner: 'Partners' };
-export const groupFor = (type) => GROUPS[String(type ?? '').trim()] || null;
+// CRM Type -> group folder under General. Every customer gets one; no or an unknown Type -> Other.
+export const GROUPS = { Client: 'Clients', Prospect: 'Prospects', Supplier: 'Suppliers', Lab: 'Labs', Partner: 'Partners' };
+export const groupFor = (type) => GROUPS[String(type ?? '').trim()] || 'Other';
 
 // SharePoint does not allow " * : < > ? / \ | in names, nor a leading/trailing dot or space.
 export function folderName(name) {

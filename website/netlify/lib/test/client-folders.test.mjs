@@ -13,8 +13,8 @@ test('folder names are safe for SharePoint', () => {
 test('groups by CRM type, prospects get none', () => {
   assert.equal(groupFor('Supplier'), 'Suppliers');
   assert.equal(groupFor('Client'), 'Clients');
-  assert.equal(groupFor('Prospect'), null);
-  assert.equal(groupFor(null), null);
+  assert.equal(groupFor('Prospect'), 'Prospects');
+  assert.equal(groupFor(null), 'Other');
 });
 
 test('docx text', () => {

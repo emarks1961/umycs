@@ -1,9 +1,10 @@
 // Hourly (minute 20): customer folders in Teams, grouped by CRM Type, and filing of meeting notes.
 //
-// 1. Folders. CRM & Sales -> team Umycs Clients, CRM USA -> team Umycs USA. Every Customer whose Type is
-//    Client, Supplier, Lab or Partner gets General/<Clients|Suppliers|Labs|Partners>/<customer name> with the
+// 1. Folders. CRM & Sales -> team Umycs Clients, CRM USA -> team Umycs USA. Every Customer gets
+//    General/<Clients|Prospects|Suppliers|Labs|Partners|Other>/<customer name> with the
 //    standard subfolders, and the link in "SharePoint folder". An existing folder is reused; when the Type
-//    changes, the folder (with its files) moves to the new group and the link is updated. Prospects get none.
+//    changes, the folder (with its files) moves to the new group and the link is updated. Every customer gets a
+//    folder: Prospects in Prospects, no Type in Other.
 // 2. Meeting notes. New .docx files in Umycs BV > Meetings/<date title> (the automatic Teams meeting notes) are read;
 //    when they name exactly one customer (customer name, or the full name of one of its contacts), the meeting's
 //    folder content MOVES to <customer>/02 Meeting notes/<date title> and a "Meeting" Interaction is logged.
