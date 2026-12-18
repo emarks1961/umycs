@@ -4,7 +4,7 @@
 //    Client, Supplier, Lab or Partner gets General/<Clients|Suppliers|Labs|Partners>/<customer name> with the
 //    standard subfolders, and the link in "SharePoint folder". An existing folder is reused; when the Type
 //    changes, the folder (with its files) moves to the new group and the link is updated. Prospects get none.
-// 2. Meeting notes. New .docx files in Umycs BV > Meeting notes (the automatic Teams meeting notes) are read;
+// 2. Meeting notes. New .docx files in Umycs BV > Meetings (the automatic Teams meeting notes) are read;
 //    when they name exactly one customer (customer name, or the full name of one of its contacts), a copy goes
 //    to that customer's "02 Meeting notes" and a "Meeting" Interaction is logged in the CRM.
 //
@@ -16,7 +16,7 @@
 //   CLIENT_SITE_USA          optional, default umycsbio.sharepoint.com:/sites/UmycsUSA
 //   CLIENT_PARENT_FOLDER     optional, default General (the General channel's folder)
 //   MEETING_NOTES_SITE       optional, default umycsbio.sharepoint.com:/sites/UmycsBV
-//   MEETING_NOTES_FOLDER     optional, default Meeting notes
+//   MEETING_NOTES_FOLDER     optional, default Meetings
 //   MEETING_LOOKBACK_MINUTES optional, default 90
 //   DRY_RUN                  optional, "1" = log only
 
@@ -136,7 +136,7 @@ async function syncFolders(g, db, site, parentPath, dry, stats) {
 
 async function fileMeetingNotes(g, dbs, dry, stats) {
   const site = env('MEETING_NOTES_SITE', 'umycsbio.sharepoint.com:/sites/UmycsBV');
-  const folderPath = env('MEETING_NOTES_FOLDER', 'Meeting notes');
+  const folderPath = env('MEETING_NOTES_FOLDER', 'Meetings');
   const since = Date.now() - Number(env('MEETING_LOOKBACK_MINUTES', 90)) * 60000;
   const drive = await g.get(`/sites/${sitePath(site)}/drive?$select=id`);
   const list = await g.get(`/drives/${drive.id}/root:/${encodeURIComponent(folderPath)}:/children?$select=id,name,createdDateTime,webUrl,file&$top=200`);
