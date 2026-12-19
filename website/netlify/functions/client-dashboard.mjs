@@ -5,9 +5,11 @@
 // Changing DASHBOARD_SECRET invalidates all links; the next client-folders run writes the new ones.
 //
 // Environment variables: DASHBOARD_SECRET, SEATABLE_TOKEN_EU, SEATABLE_TOKEN_USA (as the other functions).
+// SEATABLE_TOKEN_TS (optional): EU dashboards also list the client's technical service cases.
 
 import { BASES, sqlText } from '../lib/form-to-crm.mjs';
 import { keyMatches, collect, renderDashboard, esc } from '../lib/client-dashboard.mjs';
+import { casesForClient } from '../lib/technical-cases.mjs';
 
 export const config = { path: '/api/client-dashboard' };
 
@@ -60,6 +62,13 @@ export default async (req) => {
       sql('select Offer, Contact, Products, Status, `Delivery terms` from Offers limit 10000'),
     ]);
     const view = collect(id, { contacts, opportunities, interactions, offers });
+    // Technical Service base: its synced client table keeps the CRM row ids, so the links match this id.
+    if (b === 'EU' && env('SEATABLE_TOKEN_TS')) {
+      try {
+        const ts = await sqlClient(env('SEATABLE_TOKEN_TS'));
+        view.cases = casesForClient(id, await ts('select _id, `Case no`, `Case`, Status, Opened, `Due date`, Client, Supplier, Products, Recommendation from Cases limit 10000'));
+      } catch (e) { console.error('client-dashboard cases:', e.message); }
+    }
     const html = renderDashboard({ client, view, crmUrl: base.url, currency: b === 'USA' ? 'USD' : 'EUR' });
     return page(200, html);
   } catch (e) {

@@ -29,6 +29,9 @@ const stamp = (v) => (v ? String(v).replace('T', ' ').slice(0, 16) : '');
 const short = (s, n) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 const money = (n, cur) => (Number.isFinite(Number(n)) && n !== null && n !== '' ? `${cur} ${Number(n).toLocaleString('en-GB', { maximumFractionDigits: 0 })}` : '');
 const safeUrl = (u) => (/^https?:\/\//i.test(String(u ?? '')) ? String(u) : '');
+// Same as caseUrl / caseNo in technical-cases.mjs (kept here to avoid a circular import).
+const caseLink = (rowId) => `https://cloud.seatable.io/workspace/120405/dtable/Technical%20Service/?tid=0000&vid=0000&row-id=${encodeURIComponent(rowId)}`;
+const caseNumber = (r) => (r['Case no'] ? `TS-${String(r['Case no']).replace(/^TS-/, '').padStart(4, '0')}` : '');
 const OPEN = (s) => !/^closed/i.test(String(s ?? ''));
 
 /**
@@ -96,6 +99,11 @@ export function renderDashboard({ client, view, crmUrl, currency = 'EUR', genera
   const offerRows = view.offers.map((o) => [
     esc(o.Offer), esc(names(o.Contact)), esc(short(names(o.Products), 80)), esc(o.Status), esc(o['Delivery terms']),
   ]);
+  const caseRows = (view.cases || []).map((k) => [
+    `<a href="${esc(caseLink(k._id))}" target="_blank" rel="noopener"><strong>${esc(caseNumber(k))}</strong> ${esc(short(k.Case, 80))}</a>`,
+    `<span class="${/^(solved|closed)/i.test(k.Status || '') ? 'muted' : ''}">${esc(k.Status)}</span>`, esc(k.role),
+    esc(short(names(k.Products), 60)), esc(day(k.Opened)), esc(short(k.Recommendation, 140)),
+  ]);
   const intRows = view.interactions.slice(0, 15).map((r) => [
     esc(stamp(r['Date and time'])), esc(r.Type), `<strong>${esc(short(r.Subject, 90))}</strong><br><span class="muted">${esc(short(r.Summary, 220))}</span>`,
     esc(names(r.Contact)),
@@ -137,6 +145,7 @@ th{font-size:12px;color:var(--grey);font-weight:600}tr:last-child td{border-bott
 <section><h2>Contacts</h2>${table(['Name', 'Title', 'Email', 'Phone', 'Language'], contactRows, 'No contacts yet.')}</section>
 <section><h2>Opportunities</h2>${table(['Name', 'Status', 'Prio', 'Value', 'Deadline'], oppRows, 'No opportunities yet.')}</section>
 <section><h2>Offers</h2>${table(['Offer', 'Contact', 'Products', 'Status', 'Delivery terms'], offerRows, 'No offers yet.')}</section>
+${view.cases ? `<section><h2>Technical cases</h2>${table(['Case', 'Status', 'Involved as', 'Products', 'Opened', 'Recommendation'], caseRows, 'No technical cases yet.')}</section>` : ''}
 <section><h2>Recent interactions</h2>${table(['Date', 'Type', 'Subject', 'Contact'], intRows, 'No interactions yet.')}</section>
 ${c.Notes ? `<section><h2>Notes</h2><div class="notes">${esc(c.Notes)}</div></section>` : ''}
 <footer>Live from the CRM · ${esc(stamp(generatedAt.toISOString()))} UTC · Reload the tab to refresh.</footer>
