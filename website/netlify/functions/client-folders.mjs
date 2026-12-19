@@ -23,9 +23,17 @@
 //   MEETING_NOTES_FOLDER     optional, default Meetings
 //   MEETING_LOOKBACK_MINUTES optional, default 90
 //   DASHBOARD_SECRET         optional: long random text; turns on the client dashboard links
+//   CLIENT_CHANNELS          optional, "1" = create client channels in Teams (needs the Graph permissions below)
+//   CLIENT_CHANNEL_TYPES     optional, default Client,Supplier,Lab,Partner
+//   TEAM_ID_EU, TEAM_ID_USA  optional, default Umycs Clients / Umycs USA
+//   DASHBOARD_APP_ID         optional, default the id in teams-app/manifest.json
+//   Channels need (application): Channel.Create, Channel.ReadBasic.All, TeamsTab.ReadWrite.All,
+//   TeamsAppInstallation.ReadWriteForTeam.All
 //   DRY_RUN                  optional, "1" = log only
 
 import { dashboardUrl } from '../lib/client-dashboard.mjs';
+import { channelName, channelTypes, wantsChannel, findChannel, websiteTab, dashboardTab } from '../lib/client-channels.mjs';
+import { BASES } from '../lib/form-to-crm.mjs';
 import { folderName, groupFor, SUBFOLDERS, docxText, meetingCustomer, meetingFolderName } from '../lib/client-folders.mjs';
 import { localStamp } from '../lib/email-crm-match.mjs';
 
@@ -70,6 +78,16 @@ function graph(token) {
   const h = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
   const g = {
     get: async (path) => json(await fetch(GRAPH + path, { headers: h }), `GET ${path}`),
+    post: async (path, body) => json(await fetch(GRAPH + path, { method: 'POST', headers: h, body: JSON.stringify(body) }), `POST ${path}`),
+    list: async (path) => {
+      const out = [];
+      for (let url = GRAPH + path; url;) {
+        const j = await json(await fetch(url, { headers: h }), `GET ${path}`);
+        out.push(...(j.value || []));
+        url = j['@odata.nextLink'];
+      }
+      return out;
+    },
     bytes: async (path) => {
       const r = await fetch(GRAPH + path, { headers: { Authorization: h.Authorization } });
       if (!r.ok) throw new Error(`GET ${path}: HTTP ${r.status}`);
@@ -225,6 +243,62 @@ async function fileMeetingNotes(g, dbs, dry, stats) {
   }
 }
 
+// 4. One Teams channel per client (CLIENT_CHANNELS=1). Types in CLIENT_CHANNEL_TYPES get a standard channel in the
+//    team of their CRM (EU -> Umycs Clients, USA -> Umycs USA) with the tabs Dashboard (Umycs dashboard app),
+//    Client folder and CRM. An existing channel with the same name is reused (only a missing Dashboard tab is added).
+//    The channel link is kept in Clients."Teams channel", so a later rename of the client does not make a new channel.
+export async function syncChannels(g, db, dry, stats) {
+  const code = db.label === 'CRM USA' ? 'USA' : 'EU';
+  const teamId = env(`TEAM_ID_${code}`, code === 'USA' ? '27a74f3f-8dbd-4c48-84b1-f01ce04611b0' : '4e6e9a5e-afd5-4bb7-bdb0-13b022f627f3');
+  const types = channelTypes(env('CLIENT_CHANNEL_TYPES', 'Client,Supplier,Lab,Partner'));
+  const rows = (await db.sql('select _id, Name, `Type`, `SharePoint folder`, Dashboard, `Teams channel` from Clients limit 1000'))
+    .filter((r) => wantsChannel(r, types));
+  if (!rows.length) return;
+  const channels = await g.list(`/teams/${teamId}/channels?$select=id,displayName,webUrl,membershipType`);
+  const appId = env('DASHBOARD_APP_ID', '9321656c-0d28-45b0-ac1c-69ce087f96df');
+  const catalogId = await dashboardCatalogId(g, teamId, appId, dry);
+  for (const r of rows) {
+    try {
+      let ch = findChannel(r, channels);
+      const created = !ch;
+      if (created) {
+        if (dry) { console.log(`[dry run] ${db.label}: would create channel ${channelName(r.Name)}`); continue; }
+        ch = await g.post(`/teams/${teamId}/channels`, { displayName: channelName(r.Name), description: `${r.Type}: ${r.Name}. Created from the CRM.`, membershipType: 'standard' });
+        channels.push(ch);
+        stats.channels++;
+        console.log(`${db.label}: channel ${ch.displayName} created`);
+      }
+      if (ch.webUrl && r['Teams channel'] !== ch.webUrl && !dry) await db.update('Clients', r._id, { 'Teams channel': ch.webUrl });
+      const tabs = await g.list(`/teams/${teamId}/channels/${encodeURIComponent(ch.id)}/tabs?$expand=teamsApp`);
+      const add = [];
+      if (catalogId && r.Dashboard && !tabs.some((t) => t.teamsApp?.id === catalogId)) add.push(dashboardTab(catalogId, r.Dashboard, r._id));
+      if (created && r['SharePoint folder']) add.push(websiteTab('Client folder', r['SharePoint folder']));
+      if (created) add.push(websiteTab('CRM', BASES[code].url));
+      for (const tab of add) {
+        if (dry) { console.log(`[dry run] ${db.label}: would add tab ${tab.displayName} to ${ch.displayName}`); continue; }
+        await g.post(`/teams/${teamId}/channels/${encodeURIComponent(ch.id)}/tabs`, tab);
+        stats.tabs++;
+      }
+    } catch (e) { stats.errors++; console.error(`${db.label} channel ${r.Name}:`, e.message); }
+  }
+}
+
+// Catalog id of the Umycs dashboard app in this team; installs it in the team when another team already has it.
+async function dashboardCatalogId(g, teamId, appId, dry) {
+  const find = async (tid) => (await g.list(`/teams/${tid}/installedApps?$expand=teamsApp`)).find((a) => a.teamsApp?.externalId === appId)?.teamsApp?.id;
+  const here = await find(teamId);
+  if (here) return here;
+  for (const tid of [env('TEAM_ID_EU', '4e6e9a5e-afd5-4bb7-bdb0-13b022f627f3'), env('TEAM_ID_USA', '27a74f3f-8dbd-4c48-84b1-f01ce04611b0')]) {
+    if (tid === teamId) continue;
+    const id = await find(tid).catch(() => null);
+    if (!id) continue;
+    if (!dry) await g.post(`/teams/${teamId}/installedApps`, { 'teamsApp@odata.bind': `https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/${id}` });
+    return id;
+  }
+  console.log('Umycs dashboard app is not installed in any team yet: channels get no Dashboard tab');
+  return null;
+}
+
 // Writes each client's dashboard link (see client-dashboard.mjs) into Clients."Dashboard" when it differs.
 async function syncDashboardLinks(db, dry, stats) {
   const secret = env('DASHBOARD_SECRET');
@@ -248,7 +322,7 @@ export default async () => {
     ['CRM & Sales', env('SEATABLE_TOKEN_EU'), env('CLIENT_SITE_EU', 'umycsbio.sharepoint.com:/sites/UmycsClients')],
     ['CRM USA', env('SEATABLE_TOKEN_USA'), env('CLIENT_SITE_USA', 'umycsbio.sharepoint.com:/sites/UmycsUSA')],
   ].filter(([, t]) => t);
-  const stats = { created: 0, moved: 0, notes: 0, filed: 0, dashboards: 0, errors: 0 };
+  const stats = { created: 0, moved: 0, notes: 0, filed: 0, dashboards: 0, channels: 0, tabs: 0, errors: 0 };
   const g = graph(await graphToken());
   const dbs = [];
   for (const [label, token, site] of bases) {
@@ -260,6 +334,9 @@ export default async () => {
   }
   for (const db of dbs) {
     try { await syncDashboardLinks(db, dry, stats); } catch (e) { stats.errors++; console.error(`${db.label} dashboard links:`, e.message); }
+    if (env('CLIENT_CHANNELS') === '1') {
+      try { await syncChannels(g, db, dry, stats); } catch (e) { stats.errors++; console.error(`${db.label} channels:`, e.message); }
+    }
   }
   try { await fileMeetingNotes(g, dbs, dry, stats); } catch (e) { stats.errors++; console.error('Meeting notes:', e.message); }
   console.log('client-folders:', JSON.stringify(stats));
