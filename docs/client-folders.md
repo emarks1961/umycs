@@ -53,9 +53,8 @@ team of its CRM: CRM & Sales -> Umycs Clients, CRM USA -> Umycs USA. A new chann
 **Dashboard** (the Umycs dashboard app with the client's link), **Client folder** and **CRM**.
 An existing channel with the same name is reused; only a missing Dashboard tab is added. The channel link is saved
 in Clients > **Teams channel**, so renaming a client later does not create a second channel (rename the channel by hand).
-That link opens the channel's **Dashboard tab** directly (Teams itself always opens a channel on Posts), and the
-Dashboard is moved to the first tab after Posts (Graph beta `sortOrderIndex`; if Teams refuses, the run logs
-"Tab order not changed" and leaves the order as it is).
+That link opens the channel's **Dashboard tab** directly (Teams itself always opens a channel on Posts). Teams does not let apps change the tab order
+(Graph accepts `sortOrderIndex` but ignores it), so drag the Dashboard tab next to Posts by hand if wanted.
 Nothing is ever deleted.
 
 One-time setup:
