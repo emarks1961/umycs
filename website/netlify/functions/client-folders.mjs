@@ -32,7 +32,7 @@
 //   DRY_RUN                  optional, "1" = log only
 
 import { dashboardUrl } from '../lib/client-dashboard.mjs';
-import { channelName, channelTypes, wantsChannel, findChannel, websiteTab, dashboardTab } from '../lib/client-channels.mjs';
+import { channelName, channelTypes, wantsChannel, findChannel, websiteTab, dashboardTab, channelLink, firstSortIndex } from '../lib/client-channels.mjs';
 import { BASES } from '../lib/form-to-crm.mjs';
 import { folderName, groupFor, SUBFOLDERS, docxText, meetingCustomer, meetingFolderName } from '../lib/client-folders.mjs';
 import { localStamp } from '../lib/email-crm-match.mjs';
@@ -79,6 +79,7 @@ function graph(token) {
   const g = {
     get: async (path) => json(await fetch(GRAPH + path, { headers: h }), `GET ${path}`),
     post: async (path, body) => json(await fetch(GRAPH + path, { method: 'POST', headers: h, body: JSON.stringify(body) }), `POST ${path}`),
+    beta: async (path, method = 'GET', body) => json(await fetch(GRAPH.replace('/v1.0', '/beta') + path, { method, headers: h, body: body && JSON.stringify(body) }), `${method} beta ${path}`),
     list: async (path) => {
       const out = [];
       for (let url = GRAPH + path; url;) {
@@ -268,16 +269,29 @@ export async function syncChannels(g, db, dry, stats) {
         stats.channels++;
         console.log(`${db.label}: channel ${ch.displayName} created`);
       }
-      if (ch.webUrl && r['Teams channel'] !== ch.webUrl && !dry) await db.update('Clients', r._id, { 'Teams channel': ch.webUrl });
-      const tabs = await g.list(`/teams/${teamId}/channels/${encodeURIComponent(ch.id)}/tabs?$expand=teamsApp`);
+      const tabsPath = `/teams/${teamId}/channels/${encodeURIComponent(ch.id)}/tabs`;
+      const tabs = await g.list(`${tabsPath}?$expand=teamsApp`);
       const add = [];
       if (catalogId && r.Dashboard && !tabs.some((t) => t.teamsApp?.id === catalogId)) add.push(dashboardTab(catalogId, r.Dashboard, r._id));
       if (created && r['SharePoint folder']) add.push(websiteTab('Client folder', r['SharePoint folder']));
       if (created) add.push(websiteTab('CRM', BASES[code].url));
       for (const tab of add) {
         if (dry) { console.log(`[dry run] ${db.label}: would add tab ${tab.displayName} to ${ch.displayName}`); continue; }
-        await g.post(`/teams/${teamId}/channels/${encodeURIComponent(ch.id)}/tabs`, tab);
+        const t = await g.post(tabsPath, tab);
+        tabs.push({ ...t, teamsApp: { id: tab.displayName === 'Dashboard' ? catalogId : t?.teamsApp?.id } });
         stats.tabs++;
+      }
+      // The CRM link opens the Dashboard tab directly (Teams always opens a channel itself on Posts).
+      const dash = catalogId && tabs.find((t) => t.teamsApp?.id === catalogId);
+      const link = channelLink(ch, dash);
+      if (link && r['Teams channel'] !== link && !dry) await db.update('Clients', r._id, { 'Teams channel': link });
+      // Dashboard as the first tab after Posts (Graph beta sortOrderIndex; skipped for the rest of the run if refused).
+      if (dash && !dry && syncChannels.ordering !== false) {
+        try {
+          const beta = (await g.beta(tabsPath)).value || [];
+          const index = firstSortIndex(beta.find((t) => t.id === dash.id), beta);
+          if (index !== null) { await g.beta(`${tabsPath}/${encodeURIComponent(dash.id)}`, 'PATCH', { sortOrderIndex: index }); stats.tabs++; }
+        } catch (e) { syncChannels.ordering = false; console.log(`Tab order not changed: ${e.message.slice(0, 200)}`); }
       }
     } catch (e) { stats.errors++; console.error(`${db.label} channel ${r.Name}:`, e.message); }
   }
@@ -323,6 +337,7 @@ export default async () => {
     ['CRM USA', env('SEATABLE_TOKEN_USA'), env('CLIENT_SITE_USA', 'umycsbio.sharepoint.com:/sites/UmycsUSA')],
   ].filter(([, t]) => t);
   const stats = { created: 0, moved: 0, notes: 0, filed: 0, dashboards: 0, channels: 0, tabs: 0, errors: 0 };
+  syncChannels.ordering = undefined;
   const g = graph(await graphToken());
   const dbs = [];
   for (const [label, token, site] of bases) {
