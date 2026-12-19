@@ -62,3 +62,21 @@ test('render escapes values and skips unsafe links', () => {
   assert.ok(html.includes('href="https://acme.com"'));
   assert.ok(html.includes('EUR 1,000'));
 });
+
+test('dashboard sections depend on the CRM Type', async () => {
+  const { sectionsFor } = await import('../client-dashboard.mjs');
+  const empty = collect('c1', { contacts: [], opportunities: [], interactions: [], offers: [] });
+  const supplier = renderDashboard({ client: { Name: 'S', Type: 'Supplier' }, view: { ...empty, cases: [{ _id: 'k', Case: 'Q', Status: 'With supplier' }] }, crmUrl: '' });
+  assert.ok(!supplier.includes('<h2>Opportunities</h2>'));
+  assert.ok(!supplier.includes('<h2>Offers</h2>'));
+  assert.ok(!supplier.includes('Open pipeline value'));
+  assert.ok(supplier.includes('Open technical cases'));
+  assert.ok(supplier.includes('<h2>Technical cases</h2>'));
+  const client = renderDashboard({ client: { Name: 'C', Type: 'Client' }, view: empty, crmUrl: '' });
+  assert.ok(client.includes('<h2>Opportunities</h2>') && client.includes('<h2>Offers</h2>') && client.includes('Open pipeline value'));
+  const partner = sectionsFor('Partner', empty);
+  assert.ok(partner.has('opportunities') && !partner.has('offers'));
+  // A left-out section still shows when it has rows.
+  assert.ok(sectionsFor('Supplier', { offers: [{ Offer: 'x' }] }).has('offers'));
+  assert.equal(sectionsFor('', empty).size, 6);
+});

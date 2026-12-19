@@ -70,10 +70,32 @@ const table = (head, rows, empty) => (rows.length
   ? `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`
   : `<p class="empty">${esc(empty)}</p>`);
 
+/**
+ * Sections per CRM Type. A section left out for a type still shows when it has rows, so no data is ever hidden.
+ * Clients and prospects see everything; suppliers and labs have no sales sections; partners get no offers.
+ */
+export const SECTIONS_BY_TYPE = {
+  Client: ['followUps', 'contacts', 'opportunities', 'offers', 'cases', 'interactions'],
+  Prospect: ['followUps', 'contacts', 'opportunities', 'offers', 'cases', 'interactions'],
+  Supplier: ['followUps', 'contacts', 'cases', 'interactions'],
+  Lab: ['followUps', 'contacts', 'cases', 'interactions'],
+  Partner: ['followUps', 'contacts', 'opportunities', 'cases', 'interactions'],
+};
+const ALL_SECTIONS = ['followUps', 'contacts', 'opportunities', 'offers', 'cases', 'interactions'];
+
+/** Set of section keys to render for this client and view. */
+export function sectionsFor(type, view = {}) {
+  const base = SECTIONS_BY_TYPE[String(type || '').trim()] || ALL_SECTIONS;
+  return new Set(ALL_SECTIONS.filter((k) => base.includes(k) || (Array.isArray(view[k]) && view[k].length)));
+}
+
 /** Full HTML page. All values are escaped; only http(s) links are rendered as links. */
 export function renderDashboard({ client, view, crmUrl, currency = 'EUR', generatedAt = new Date() }) {
   const c = client;
   const s = view.stats;
+  const show = sectionsFor(c.Type, view);
+  const sales = show.has('opportunities');
+  const openCases = (view.cases || []).filter((k) => !/^(solved|closed)/i.test(k.Status || '')).length;
   const website = c['Company website'] ? (/^https?:/i.test(c['Company website']) ? c['Company website'] : `https://${c['Company website']}`) : '';
   const facts = [
     ['Type', c.Type], ['Status', c.Status], ['Industry', c.Industry], ['Company size', c['Company size']],
@@ -135,18 +157,19 @@ th{font-size:12px;color:var(--grey);font-weight:600}tr:last-child td{border-bott
 <div class="facts">${facts.map(([k, v]) => `<span>${esc(k)}: <b>${esc(short(v, 120))}</b></span>`).join('')}</div>
 <div class="links">${links.join('')}</div>
 <div class="kpis">
-<div class="kpi"><div class="v">${s.openOpportunities}</div><div class="l">Open opportunities</div></div>
+${sales ? `<div class="kpi"><div class="v">${s.openOpportunities}</div><div class="l">Open opportunities</div></div>
 <div class="kpi"><div class="v">${esc(money(s.pipeline, currency) || '–')}</div><div class="l">Open pipeline value</div></div>
-<div class="kpi${s.dueNow ? ' alert' : ''}"><div class="v">${s.dueNow}</div><div class="l">Follow-ups due</div></div>
+` : ''}${!sales && view.cases ? `<div class="kpi"><div class="v">${openCases}</div><div class="l">Open technical cases</div></div>
+` : ''}<div class="kpi${s.dueNow ? ' alert' : ''}"><div class="v">${s.dueNow}</div><div class="l">Follow-ups due</div></div>
 <div class="kpi"><div class="v">${esc(s.lastContact || '–')}</div><div class="l">Last contact</div></div>
 <div class="kpi"><div class="v">${s.last30}</div><div class="l">Interactions, last 30 days</div></div>
 </div>
-<section><h2>Follow-ups</h2>${table(['Due', 'Type', 'Subject', 'Contact'], followRows, 'No follow-ups planned.')}</section>
-<section><h2>Contacts</h2>${table(['Name', 'Title', 'Email', 'Phone', 'Language'], contactRows, 'No contacts yet.')}</section>
-<section><h2>Opportunities</h2>${table(['Name', 'Status', 'Prio', 'Value', 'Deadline'], oppRows, 'No opportunities yet.')}</section>
-<section><h2>Offers</h2>${table(['Offer', 'Contact', 'Products', 'Status', 'Delivery terms'], offerRows, 'No offers yet.')}</section>
-${view.cases ? `<section><h2>Technical cases</h2>${table(['Case', 'Status', 'Involved as', 'Products', 'Opened', 'Recommendation'], caseRows, 'No technical cases yet.')}</section>` : ''}
-<section><h2>Recent interactions</h2>${table(['Date', 'Type', 'Subject', 'Contact'], intRows, 'No interactions yet.')}</section>
+${show.has('followUps') ? `<section><h2>Follow-ups</h2>${table(['Due', 'Type', 'Subject', 'Contact'], followRows, 'No follow-ups planned.')}</section>` : ''}
+${show.has('contacts') ? `<section><h2>Contacts</h2>${table(['Name', 'Title', 'Email', 'Phone', 'Language'], contactRows, 'No contacts yet.')}</section>` : ''}
+${show.has('opportunities') ? `<section><h2>Opportunities</h2>${table(['Name', 'Status', 'Prio', 'Value', 'Deadline'], oppRows, 'No opportunities yet.')}</section>` : ''}
+${show.has('offers') ? `<section><h2>Offers</h2>${table(['Offer', 'Contact', 'Products', 'Status', 'Delivery terms'], offerRows, 'No offers yet.')}</section>` : ''}
+${view.cases && show.has('cases') ? `<section><h2>Technical cases</h2>${table(['Case', 'Status', 'Involved as', 'Products', 'Opened', 'Recommendation'], caseRows, 'No technical cases yet.')}</section>` : ''}
+${show.has('interactions') ? `<section><h2>Recent interactions</h2>${table(['Date', 'Type', 'Subject', 'Contact'], intRows, 'No interactions yet.')}</section>` : ''}
 ${c.Notes ? `<section><h2>Notes</h2><div class="notes">${esc(c.Notes)}</div></section>` : ''}
 <footer>Live from the CRM · ${esc(stamp(generatedAt.toISOString()))} UTC · Reload the tab to refresh.</footer>
 </main></body></html>`;
