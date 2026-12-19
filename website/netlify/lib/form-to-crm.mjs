@@ -52,12 +52,13 @@ export function fields(data = {}) {
 }
 
 export function interactionRow(f, createdAt, submissionId) {
-  const subject = `Website request${f.request ? ` (${f.request})` : ''}${f.product ? `: ${f.product}` : ''}`;
+  const email = f.source === 'email';
+  const subject = `${email ? 'Email enquiry' : 'Website request'}${f.request ? ` (${f.request})` : ''}${f.product ? `: ${f.product}` : ''}`;
   const summary = [f.question && `Technical question: ${f.question}`, f.message].filter(Boolean).join('\n\n') || `Requested: ${f.request || '-'}${f.product ? ` for ${f.product}` : ''}`;
   const followUp = new Date(Date.parse(createdAt || '') || Date.now());
   followUp.setUTCDate(followUp.getUTCDate() + 2);
   return {
-    Type: 'Web request',
+    Type: email ? 'Email in' : 'Web request',
     'Date and time': localStamp(createdAt || new Date().toISOString()),
     'Follow-up date': followUp.toISOString().slice(0, 10),
     Subject: subject.slice(0, 250),
@@ -69,7 +70,8 @@ export function interactionRow(f, createdAt, submissionId) {
       `Requested: ${f.request}`,
       `Products: ${f.product}`,
       ...(f.question ? [`Application: ${f.application}`, `Process conditions: ${f.process}`, `Target: ${f.target}`] : []),
-      `Netlify submission: ${submissionId || ''}`,
+      email ? `Enquiry handled from ${f.mailbox || 'Outlook'}, original subject: ${f.subject || ''}\nMessage-ID: ${submissionId || ''}`
+        : `Netlify submission: ${submissionId || ''}`,
     ].join('\n'),
   };
 }
@@ -93,7 +95,7 @@ export function offerRowFromRequest(f) {
   return {
     Products: split(f.product),
     Send: split(f.request),
-    Source: 'Website request',
+    Source: f.source === 'email' ? 'Email enquiry' : 'Website request',
     'Customer message': f.message || '',
     Status: 'New',
   };
@@ -107,7 +109,8 @@ export function teamsMessage(f, base, outcome, draft = null) {
   ].map(([title, value]) => ({ title, value: value || '-' }));
   const body = [
     { type: 'TextBlock', size: 'Medium', weight: 'Bolder', wrap: true,
-      text: f.origin === 'offer' ? `Offer prepared for ${f.company || f.name}${f.by ? ` by ${f.by}` : ''}` : `New website request from ${f.company || f.name}` },
+      text: f.origin === 'offer' ? `Offer prepared for ${f.company || f.name}${f.by ? ` by ${f.by}` : ''}`
+        : f.source === 'email' ? `Email enquiry from ${f.company || f.name}${f.mailbox ? ` (to ${f.mailbox})` : ''}` : `New website request from ${f.company || f.name}` },
     { type: 'FactSet', facts },
   ];
   if (f.question) body.push({ type: 'TextBlock', text: `Technical question: ${f.question.slice(0, 1200)}`, wrap: true });
