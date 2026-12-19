@@ -44,3 +44,21 @@ Notes that mention no customer, or several, are internal and stay in Umycs BV > 
 Optional variables: `CLIENT_SITE_EU` (default `umycsbio.sharepoint.com:/sites/UmycsClients`),
 `CLIENT_SITE_USA` (default `umycsbio.sharepoint.com:/sites/UmycsUSA`), `CLIENT_PARENT_FOLDER` (default `General`),
 `MEETING_NOTES_SITE` (default `umycsbio.sharepoint.com:/sites/UmycsBV`), `MEETING_NOTES_FOLDER` (default `Meetings`).
+
+## Client channels in Teams (optional)
+
+With `CLIENT_CHANNELS=1`, the hourly run also gives every client of the types in `CLIENT_CHANNEL_TYPES`
+(default `Client,Supplier,Lab,Partner`; Prospects get none until their Type changes) a standard channel in the
+team of its CRM: CRM & Sales -> Umycs Clients, CRM USA -> Umycs USA. A new channel gets three tabs:
+**Dashboard** (the Umycs dashboard app with the client's link), **Client folder** and **CRM**.
+An existing channel with the same name is reused; only a missing Dashboard tab is added. The channel link is saved
+in Clients > **Teams channel**, so renaming a client later does not create a second channel (rename the channel by hand).
+Nothing is ever deleted.
+
+One-time setup:
+1. Entra admin centre > App registrations > "Umycs meeting notes (Make)" > API permissions > Add > Microsoft Graph >
+   Application permissions: **Channel.Create**, **Channel.ReadBasic.All**, **TeamsTab.ReadWrite.All**,
+   **TeamsAppInstallation.ReadWriteForTeam.All**. Then **Grant admin consent for Umycs BV**.
+2. Netlify environment variable `CLIENT_CHANNELS` = `1`, then trigger a deploy.
+3. The Umycs dashboard app must be installed in at least one team (it is in Umycs Clients); the run installs it in
+   Umycs USA when needed. The Dashboard tab needs `DASHBOARD_SECRET` (see client-dashboard.md).
