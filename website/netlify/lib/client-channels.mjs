@@ -33,6 +33,15 @@ export function channelIdFromUrl(url) {
 /** Link written to Clients."Teams channel": the Dashboard tab when it has a deep link, otherwise the channel. */
 export const channelLink = (channel, dashboard) => dashboard?.webUrl || channel?.webUrl || '';
 
+/** The existing channel for a CRM row: the stored link first, otherwise the same name (case-insensitive). */
+export function findChannel(row, channels) {
+  const id = channelIdFromUrl(row['Teams channel']);
+  const byId = id && channels.find((c) => c.id === id);
+  if (byId) return byId;
+  const n = channelName(row.Name).toLowerCase();
+  return channels.find((c) => String(c.displayName).toLowerCase() === n) || null;
+}
+
 export const WEBSITE_APP = 'com.microsoft.teamspace.tab.web';
 
 /** Website tab body (Client folder, CRM). */
