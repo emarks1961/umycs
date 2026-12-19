@@ -33,25 +33,6 @@ export function channelIdFromUrl(url) {
 /** Link written to Clients."Teams channel": the Dashboard tab when it has a deep link, otherwise the channel. */
 export const channelLink = (channel, dashboard) => dashboard?.webUrl || channel?.webUrl || '';
 
-/** Tabs order (Graph beta sortOrderIndex, a numeric string): new index that puts the dashboard first, or null if it is. */
-export function firstSortIndex(dashboard, tabs) {
-  const idx = (t) => Number(t?.sortOrderIndex);
-  const others = tabs.filter((t) => t.id !== dashboard?.id && Number.isFinite(idx(t)));
-  if (!dashboard || !others.length) return null;
-  const min = Math.min(...others.map(idx));
-  if (Number.isFinite(idx(dashboard)) && idx(dashboard) < min) return null;
-  return String(Math.max(0, min - 100));
-}
-
-/** The existing channel for a CRM row: the stored link first, otherwise the same name (case-insensitive). */
-export function findChannel(row, channels) {
-  const id = channelIdFromUrl(row['Teams channel']);
-  const byId = id && channels.find((c) => c.id === id);
-  if (byId) return byId;
-  const n = channelName(row.Name).toLowerCase();
-  return channels.find((c) => String(c.displayName).toLowerCase() === n) || null;
-}
-
 export const WEBSITE_APP = 'com.microsoft.teamspace.tab.web';
 
 /** Website tab body (Client folder, CRM). */
