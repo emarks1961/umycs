@@ -55,7 +55,7 @@ test('Claude output is limited to allowed values and fills only empty fields', (
   const x = sanitizeExtraction({
     summary: 'Hans asks for temperatures.', step: 'Hack the planet', title: 'Date syrup viscosity',
     question: 'Lower viscosity', process_conditions: '', target: '<5,000 cP', info_needed: 'Filtration temperature',
-    recommendation: '', application: 'Fruit juice and syrups', question_type: 'Nonsense', products: ['nutrycs® pfa 101', 'Unknown'],
+    recommendation: '', application: 'Fruit Juice', question_type: 'Nonsense', products: ['nutrycs® pfa 101', 'Unknown'],
   }, ['Nutrycs® PFA 101']);
   assert.equal(x.step, '');
   assert.equal(x.question_type, '');
@@ -63,7 +63,7 @@ test('Claude output is limited to allowed values and fills only empty fields', (
   const fill = caseFill({ Question: 'Typed by PJ', Target: '' }, x);
   assert.equal(fill.Question, undefined);
   assert.equal(fill.Target, '<5,000 cP');
-  assert.equal(fill.Application, 'Fruit juice and syrups');
+  assert.equal(fill.Application, 'Fruit Juice');
   assert.equal(fill['Info needed from client'], 'Filtration temperature');
 });
 
@@ -119,12 +119,12 @@ test('website form: a technical support request becomes a case and a first log e
   const { caseFromForm, caseEmailSubject, normalizeSubject: ns } = await import('../technical-cases.mjs');
   const { fields, teamsMessage } = await import('../form-to-crm.mjs');
   const f = fields({ name: 'Ann Buyer', company: 'Acme Syrups', email: 'Ann@Acme.example', country: 'France', request: 'Technical support',
-    application: 'Fruit juice and syrups', question: 'Our date syrup is too viscous.\nWhat dosage?', process: 'Extraction 85 °C', target: '< 5,000 cP' });
+    application: 'Fruit Juice', question: 'Our date syrup is too viscous.\nWhat dosage?', process: 'Extraction 85 °C', target: '< 5,000 cP' });
   const { caseRow, logRow } = caseFromForm(f, '2026-12-19T12:00:00Z', 'abc');
   assert.equal(caseRow.Case, 'Acme Syrups: Our date syrup is too viscous.');
   assert.equal(caseRow.Status, 'New');
   assert.equal(caseRow['Due date'], '2026-12-22');
-  assert.equal(caseRow.Application, 'Fruit juice and syrups');
+  assert.equal(caseRow.Application, 'Fruit Juice');
   assert.equal(caseRow['Process conditions'], 'Extraction 85 °C');
   assert.match(caseRow['End customer'], /ann@acme\.example/);
   assert.equal(logRow.Step, 'Question from client');
@@ -132,7 +132,10 @@ test('website form: a technical support request becomes a case and a first log e
   const subject = caseEmailSubject('TS-0002', caseRow.Case);
   assert.equal(subject, 'Your technical question to Umycs (TS-0002): Our date syrup is too viscous.');
   assert.equal(ns(`RE: ${subject}`), ns(subject));
-  assert.equal(caseFromForm({ ...f, application: 'Rocket fuel' }).caseRow.Application, '');
+  const multi = caseFromForm({ ...f, industry: 'Rocket fuel, Wine, Dairy', application: '' });
+  assert.equal(multi.caseRow.Application, 'Wine');
+  assert.match(multi.logRow.Details, /Application area\(s\): Rocket fuel, Wine, Dairy/);
+  assert.equal(caseFromForm({ ...f, industry: 'Rocket fuel', application: 'Rocket fuel' }).caseRow.Application, '');
   const card = teamsMessage(f, { label: 'CRM & Sales', url: 'https://x/' }, 'Logged', { note: 'Case TS-0002 opened', caseUrl: 'https://case', replyUrl: 'mailto:a@b' });
   const c = card.attachments[0].content;
   assert.ok(c.body.some((b) => /Technical question: Our date syrup/.test(b.text || '')));

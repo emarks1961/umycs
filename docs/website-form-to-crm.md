@@ -8,6 +8,11 @@ Every verified (non-spam) submission of the contact form on the website runs the
 | United States, Canada | CRM USA | Umycs USA > Sales |
 | Any other country | CRM & Sales | Umycs Clients > General |
 
+Before the products the form asks for the **Application area(s)**: the industries from the PDM portfolio
+(several can be ticked). Ticking areas filters the product list to those industries (nothing ticked shows all).
+The areas are sent as field `industry` (comma-joined), shown in the Interaction notes and the Teams message, and
+used as the case Application for technical support.
+
 In the chosen base the function:
 
 1. finds the Customer by company name or email domain (free-mail domains such as gmail.com are ignored), or creates it as a **Prospect**;
@@ -101,7 +106,7 @@ Umycs Clients quotes in euro (PDM Financial view `Price (EUR/kg)`), Umycs USA in
 
 ## Technical support requests
 
-The option **Technical support** shows extra fields (application, question, process conditions, target; the question is
-required). The request is logged in the CRM as usual. For EU requests a case is also opened in the base
+The option **Technical support** shows extra fields (question, process conditions, target; the question is
+required) and repeats the ticked application areas. The request is logged in the CRM as usual. For EU requests a case is also opened in the base
 **Technical Service** (needs `SEATABLE_TOKEN_TS`), with a 3-day due date and a first Case log entry. No reply draft is
 made when only technical support is asked. See docs/technical-cases.md.

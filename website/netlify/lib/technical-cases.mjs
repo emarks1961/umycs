@@ -10,7 +10,8 @@ export const STEPS = [
   'Question from client', 'Info requested from client', 'Info from client', 'Forwarded to supplier',
   'Question from supplier', 'Answer from supplier', 'Recommendation to client', 'Sample sent', 'Trial result', 'Internal note',
 ];
-export const APPLICATIONS = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Dairy', 'Starch and sugar', 'Plant extracts', 'Feed', 'Other'];
+// Same as the industries in the PDM / on the website (src/lib/products.js), plus Other.
+export const APPLICATIONS = ['Baking', 'Dairy', 'Brewing', 'Wine', 'Fruit Juice', 'Alcohol Production', 'Olive Oil', 'Vegetable Processing', 'Food & Beverage', 'Other'];
 export const QUESTION_TYPES = ['Application advice', 'Dosage and process conditions', 'Product selection', 'Troubleshooting', 'Documents and regulatory', 'Sample request', 'Complaint'];
 export const CLOSED = ['Solved', 'Closed, no follow-up'];
 
@@ -312,7 +313,8 @@ export function caseFromForm(f, createdAt, submissionId) {
   const question = f.question || f.message || '';
   const firstLine = question.split(/\n/)[0].replace(/\s+/g, ' ').trim();
   const title = `${f.company || f.name}: ${firstLine.length > 70 ? `${firstLine.slice(0, 69)}…` : firstLine || 'technical question'}`;
-  const application = APPLICATIONS.includes(f.application) ? f.application : '';
+  const areas = String(f.industry || f.application || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const application = areas.find((a) => APPLICATIONS.includes(a)) || '';
   return {
     caseRow: {
       Case: title.slice(0, 200), Status: 'New', Priority: 'Normal', Opened: when.slice(0, 10), 'Due date': due.toISOString().slice(0, 10),
@@ -325,7 +327,7 @@ export function caseFromForm(f, createdAt, submissionId) {
       Step: 'Question from client', From: `${f.name} <${f.email}>`, To: 'Umycs website',
       Details: [
         `Question:\n${question}`, f.process && `Process conditions:\n${f.process}`, f.target && `Target: ${f.target}`,
-        f.application && `Application: ${f.application}`, f.product && `Products: ${f.product}`, f.message && f.question && `Message:\n${f.message}`,
+        areas.length && `Application area(s): ${areas.join(', ')}`, f.product && `Products: ${f.product}`, f.message && f.question && `Message:\n${f.message}`,
       ].filter(Boolean).join('\n\n').slice(0, 10000),
       'Message-ID': `netlify-form-${submissionId || when}`,
     },
