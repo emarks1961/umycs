@@ -114,3 +114,27 @@ test('Teams card links to the case', () => {
   assert.match(c.body[0].text, /^New technical case: Date syrup/);
   assert.equal(c.actions[0].url, caseUrl('c1'));
 });
+
+test('website form: a technical support request becomes a case and a first log entry', async () => {
+  const { caseFromForm, caseEmailSubject, normalizeSubject: ns } = await import('../technical-cases.mjs');
+  const { fields, teamsMessage } = await import('../form-to-crm.mjs');
+  const f = fields({ name: 'Ann Buyer', company: 'Acme Syrups', email: 'Ann@Acme.example', country: 'France', request: 'Technical support',
+    application: 'Fruit juice and syrups', question: 'Our date syrup is too viscous.\nWhat dosage?', process: 'Extraction 85 °C', target: '< 5,000 cP' });
+  const { caseRow, logRow } = caseFromForm(f, '2026-12-19T12:00:00Z', 'abc');
+  assert.equal(caseRow.Case, 'Acme Syrups: Our date syrup is too viscous.');
+  assert.equal(caseRow.Status, 'New');
+  assert.equal(caseRow['Due date'], '2026-12-22');
+  assert.equal(caseRow.Application, 'Fruit juice and syrups');
+  assert.equal(caseRow['Process conditions'], 'Extraction 85 °C');
+  assert.match(caseRow['End customer'], /ann@acme\.example/);
+  assert.equal(logRow.Step, 'Question from client');
+  assert.equal(logRow['Message-ID'], 'netlify-form-abc');
+  const subject = caseEmailSubject('TS-0002', caseRow.Case);
+  assert.equal(subject, 'Your technical question to Umycs (TS-0002): Our date syrup is too viscous.');
+  assert.equal(ns(`RE: ${subject}`), ns(subject));
+  assert.equal(caseFromForm({ ...f, application: 'Rocket fuel' }).caseRow.Application, '');
+  const card = teamsMessage(f, { label: 'CRM & Sales', url: 'https://x/' }, 'Logged', { note: 'Case TS-0002 opened', caseUrl: 'https://case', replyUrl: 'mailto:a@b' });
+  const c = card.attachments[0].content;
+  assert.ok(c.body.some((b) => /Technical question: Our date syrup/.test(b.text || '')));
+  assert.deepEqual(c.actions.map((a) => a.title), ['Open the technical case', 'Reply to the client', 'Open CRM & Sales']);
+});

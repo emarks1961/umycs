@@ -8,11 +8,15 @@
 //   SEATABLE_TOKEN_EU, SEATABLE_TOKEN_USA   API tokens (read-write) of "CRM & Sales" and "CRM USA" (same as the email logger)
 //   TEAMS_WEBHOOK_EU, TEAMS_WEBHOOK_USA     Teams Workflows webhook URLs ("Send webhook alerts to a channel")
 //   SEATABLE_SERVER_URL                     optional, default https://cloud.seatable.io
+//   SEATABLE_TOKEN_TS                       base "Technical Service": a "Technical support" request opens a case there (EU only)
 //   plus the variables of netlify/lib/reply-draft-run.mjs for the proposed reply (draft in PJ's mailbox or info@)
 
 import { BASES, regionFor, companyDomain, sqlText, fields, interactionRow, teamsMessage, draftNote, offerRowFromRequest } from '../lib/form-to-crm.mjs';
 import { wants } from '../lib/reply-draft.mjs';
 import { createReplyDraft } from '../lib/reply-draft-run.mjs';
+import { TsBase } from '../lib/ts-base.mjs';
+import { localStamp } from '../lib/email-crm-match.mjs';
+import { TECH_REQUEST, caseFromForm, caseEmailSubject, caseUrl, caseNo } from '../lib/technical-cases.mjs';
 
 const env = (k, d) => process.env[k] ?? d;
 
@@ -67,7 +71,7 @@ async function writeToCrm(db, f, payload) {
   const interactionId = await db.insert('Interactions', interactionRow(f, payload.created_at, payload.id));
   await db.link('0000', 'deGa', 'J26r', interactionId, [customerId]); // Interactions.Customer
   await db.link('0000', 'lYb8', 'nG6T', interactionId, [contactId]);  // Interactions.Contact
-  return { newCustomer, newContact, contactId };
+  return { newCustomer, newContact, contactId, customerId };
 }
 
 /** Creates an Offers row for a quotation request; returns its offer number. */
@@ -76,6 +80,33 @@ async function createOffer(db, base, f, contactId) {
   if (contactId) await db.link(base.offers.table, 'lYb8', base.offers.contactLink, rowId, [contactId]); // Offers.Contact
   const [row] = await db.sql(`select Offer from Offers where _id = '${sqlText(rowId)}'`);
   return row?.Offer || '';
+}
+
+/** Opens a case in the Technical Service base; links the CRM client/contact once they are in its synced tables. */
+async function createTechnicalCase(f, payload, crm) {
+  const db = await new TsBase().init(env('SEATABLE_TOKEN_TS'));
+  const { caseRow, logRow } = caseFromForm(f, payload.created_at, payload.id);
+  const caseId = await db.insert('Cases', caseRow);
+  const [row] = await db.sql(`select \`Case no\` from Cases where _id = '${sqlText(caseId)}'`);
+  const no = caseNo({ 'Case no': row?.['Case no'] });
+  const subject = caseEmailSubject(no, caseRow.Case);
+  await db.update('Cases', caseId, { 'Email subject': subject });
+  const logId = await db.insert('Case log', { ...logRow, Date: localStamp(payload.created_at || new Date().toISOString()) });
+  await db.link('Case log', 'Case', logId, [caseId]);
+  const tryLink = async (table, column, id) => {
+    if (!id) return;
+    const [hit] = await db.sql(`select _id from \`${table}\` where _id = '${sqlText(id)}'`);
+    if (hit) await db.link('Cases', column, caseId, [id]);
+  };
+  await tryLink('CRM clients (EU)', 'Client', crm?.customerId).catch((e) => console.error('TS client link:', e.message));
+  await tryLink('CRM contacts (EU)', 'Client contact', crm?.contactId).catch((e) => console.error('TS contact link:', e.message));
+  const names = f.product.split(',').map((x) => x.trim()).filter(Boolean);
+  if (names.length) {
+    const products = await db.sql('select _id, `Product name` from `Umycs product portfolio` limit 10000');
+    const ids = products.filter((p) => names.includes(p['Product name'])).map((p) => p._id);
+    if (ids.length) await db.link('Cases', 'Products', caseId, ids).catch((e) => console.error('TS products link:', e.message));
+  }
+  return { no, caseId, subject };
 }
 
 export default async (req) => {
@@ -103,7 +134,30 @@ export default async (req) => {
   // "Prepare offer" there makes the complete draft. Other requests get a proposed reply right away,
   // saved as a draft (PJ's mailbox for Umycs Clients, info@ for Umycs USA) to review and send.
   let draft = null;
-  if (wants(f.request).quote && crm) {
+  // "Technical support" opens a case in the Technical Service base (EU team only for now).
+  const technical = f.request.split(',').map((x) => x.trim()).includes(TECH_REQUEST);
+  let tech = null;
+  if (technical) {
+    if (region === 'EU' && env('SEATABLE_TOKEN_TS')) {
+      try {
+        const c = await createTechnicalCase(f, payload, crm);
+        tech = {
+          note: `Technical case ${c.no} opened in Technical Service. Reply with the button below: the subject links your email to the case.`,
+          caseUrl: caseUrl(c.caseId),
+          replyUrl: `mailto:${f.email}?subject=${encodeURIComponent(c.subject)}`,
+        };
+      } catch (e) {
+        console.error('Technical case failed:', e.message);
+        tech = { note: `Technical question, but no case could be opened in Technical Service (${e.message.slice(0, 120)}). Please add it by hand.` };
+      }
+    } else {
+      tech = { note: region === 'USA' ? 'Technical question: the USA team has no Technical Service base yet, so handle it from CRM USA.' : 'Technical question: SEATABLE_TOKEN_TS is not set, so no case was opened.' };
+    }
+  }
+  const w = wants(f.request);
+  if (technical && !w.info && !w.samples && !w.quote) {
+    // Only technical support asked: no datasheet reply draft.
+  } else if (w.quote && crm) {
     try {
       const offer = await createOffer(db, base, f, crm.contactId);
       draft = {
@@ -122,6 +176,8 @@ export default async (req) => {
     console.error('Reply draft failed:', e.message);
     draft = draftNote({ error: e.message });
   }
+
+  if (tech) draft = draft ? { ...draft, ...tech, note: [draft.note, tech.note].filter(Boolean).join(' ') } : tech;
 
   const hook = env(base.teamsVar);
   if (hook) {

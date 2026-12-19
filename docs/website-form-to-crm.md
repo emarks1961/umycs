@@ -98,3 +98,10 @@ card links to it. The team fills in **Delivery terms** (Incoterms 2020) and **Co
 
 Umycs Clients quotes in euro (PDM Financial view `Price (EUR/kg)`), Umycs USA in US dollars
 (`Price (USD/kg)`, to be filled in the PDM; empty prices show as "to be confirmed").
+
+## Technical support requests
+
+The option **Technical support** shows extra fields (application, question, process conditions, target; the question is
+required). The request is logged in the CRM as usual. For EU requests a case is also opened in the base
+**Technical Service** (needs `SEATABLE_TOKEN_TS`), with a 3-day due date and a first Case log entry. No reply draft is
+made when only technical support is asked. See docs/technical-cases.md.

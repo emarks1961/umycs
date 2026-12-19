@@ -299,3 +299,38 @@ export function casesForClient(clientId, cases) {
     .map((c) => ({ ...c, role: ids(c.Supplier).includes(clientId) ? 'Supplier' : 'Client' }))
     .sort((a, b) => Number(CLOSED.includes(a.Status)) - Number(CLOSED.includes(b.Status)) || String(b.Opened ?? '').localeCompare(String(a.Opened ?? '')));
 }
+
+// ---------- Website contact form ----------
+
+export const TECH_REQUEST = 'Technical support';
+
+/** Case and first Case log entry for a website request that asks for technical support. */
+export function caseFromForm(f, createdAt, submissionId) {
+  const when = createdAt || new Date().toISOString();
+  const due = new Date(Date.parse(when) || Date.now());
+  due.setUTCDate(due.getUTCDate() + 3);
+  const question = f.question || f.message || '';
+  const firstLine = question.split(/\n/)[0].replace(/\s+/g, ' ').trim();
+  const title = `${f.company || f.name}: ${firstLine.length > 70 ? `${firstLine.slice(0, 69)}…` : firstLine || 'technical question'}`;
+  const application = APPLICATIONS.includes(f.application) ? f.application : '';
+  return {
+    caseRow: {
+      Case: title.slice(0, 200), Status: 'New', Priority: 'Normal', Opened: when.slice(0, 10), 'Due date': due.toISOString().slice(0, 10),
+      'End customer': `${f.company} (${f.name}, ${f.email}, ${f.country})`.slice(0, 250),
+      Application: application, 'Question type': 'Application advice',
+      Question: question.slice(0, 5000), 'Process conditions': (f.process || '').slice(0, 5000), Target: (f.target || '').slice(0, 300),
+    },
+    logRow: {
+      Summary: `Website request from ${f.name} (${f.company})`.slice(0, 250),
+      Step: 'Question from client', From: `${f.name} <${f.email}>`, To: 'Umycs website',
+      Details: [
+        `Question:\n${question}`, f.process && `Process conditions:\n${f.process}`, f.target && `Target: ${f.target}`,
+        f.application && `Application: ${f.application}`, f.product && `Products: ${f.product}`, f.message && f.question && `Message:\n${f.message}`,
+      ].filter(Boolean).join('\n\n').slice(0, 10000),
+      'Message-ID': `netlify-form-${submissionId || when}`,
+    },
+  };
+}
+
+/** Subject for the team's first email to the client; replies with the same subject are logged on the case. */
+export const caseEmailSubject = (no, title) => `Your technical question to Umycs (${no}): ${String(title).replace(/^[^:]*:\s*/, '')}`.slice(0, 250);

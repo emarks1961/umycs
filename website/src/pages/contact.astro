@@ -2,12 +2,13 @@
 import Base from '../layouts/Base.astro';
 import { industries } from '../lib/products.js';
 import { countries } from '../lib/countries.js';
-const requestTypes = ['More information', 'Product samples', 'A quotation'];
+const requestTypes = ['More information', 'Product samples', 'A quotation', 'Technical support'];
+const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Dairy', 'Starch and sugar', 'Plant extracts', 'Feed', 'Other'];
 ---
-<Base title="Contact" description="Contact Umycs about Nutrycs® enzyme solutions, datasheets, samples and quotations.">
+<Base title="Contact" description="Contact Umycs about Nutrycs® enzyme solutions, datasheets, samples, quotations and technical support.">
   <div class="page-head"><div class="wrap">
     <h1>Contact</h1>
-    <p>Questions about a product, a datasheet or a sample? Send us a message and we will get back to you.</p>
+    <p>Questions about a product, a datasheet or a sample, or a technical question about your process? Send us a message and we will get back to you.</p>
   </div></div>
   <section class="block"><div class="wrap detail-grid" style="padding-top:0;padding-bottom:0">
     <form class="contact" id="contact-form" name="contact" method="POST" action="/thanks/" data-netlify="true" netlify-honeypot="company-website">
@@ -53,6 +54,28 @@ const requestTypes = ['More information', 'Product samples', 'A quotation'];
           ))}
         </div>
         <p class="form-error" id="request-error" hidden>Please choose at least one option, or write a message.</p>
+      </fieldset>
+
+      <fieldset class="pick" id="tech" hidden>
+        <legend>Your technical question</legend>
+        <p class="note" style="margin-top:0">The more we know about your process, the faster our application specialists can advise you.</p>
+        <label>Application
+          <select name="application" id="application">
+            <option value="">Choose an application</option>
+            {applications.map((a) => <option value={a}>{a}</option>)}
+          </select>
+        </label>
+        <label><span>What is the problem or question?</span>
+          <textarea name="question" id="question" rows="4" placeholder="For example: our date syrup is too viscous and forms jelly lumps; which enzyme and dosage do you recommend?"></textarea>
+        </label>
+        <label><span>Process conditions <span class="opt">(optional)</span></span>
+          <textarea name="process" rows="4" placeholder="Process steps with temperature, pH, time, °Brix, filtration, current enzyme and dosage"></textarea>
+        </label>
+        <label><span>Target <span class="opt">(optional)</span></span>
+          <input name="target" placeholder="For example: viscosity below 5,000 cP, faster filtration, higher yield" />
+        </label>
+        <p class="form-error" id="question-error" hidden>Please describe your technical question.</p>
+        <p class="note">Process flow diagrams, specifications or test results can be sent later by email.</p>
       </fieldset>
 
       <label><span>Message <span class="opt">(optional)</span></span> <textarea name="message" id="message" rows="5"></textarea></label>
@@ -104,10 +127,26 @@ const requestTypes = ['More information', 'Product samples', 'A quotation'];
       updateSummary();
     }
 
+    const tech = document.getElementById('tech')!;
+    const techBox = requests.find((r) => r.value === 'Technical support')!;
+    const question = document.getElementById('question') as HTMLTextAreaElement;
+    const questionError = document.getElementById('question-error')!;
+    const showTech = () => { tech.hidden = !techBox.checked; question.required = techBox.checked; };
+    techBox.addEventListener('change', showTech);
+    if (new URLSearchParams(location.search).get('request') === 'technical') { techBox.checked = true; }
+    showTech();
+    question.addEventListener('input', () => { questionError.hidden = true; });
+
     requests.forEach((r) => r.addEventListener('change', () => { error.hidden = true; }));
     form.addEventListener('submit', (e) => {
       const req = requests.filter((r) => r.checked).map((r) => r.value);
       const message = (document.getElementById('message') as HTMLTextAreaElement).value.trim();
+      if (techBox.checked && !question.value.trim()) {
+        e.preventDefault();
+        questionError.hidden = false;
+        question.focus();
+        return;
+      }
       if (!req.length && !message) {
         e.preventDefault();
         error.hidden = false;
