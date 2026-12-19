@@ -8,6 +8,17 @@ The page is built live from the CRM on every load:
 - key figures: open opportunities, open pipeline value, follow-ups due, last contact, interactions in the last 30 days
 - follow-ups (overdue ones in red), contacts, opportunities, offers (through the client's contacts) and the 15 latest interactions
 
+Sections follow the client's **Type** in the CRM (`SECTIONS_BY_TYPE` in `netlify/lib/client-dashboard.mjs`):
+
+| Type | Shown |
+|---|---|
+| Client, Prospect | everything |
+| Supplier, Lab | follow-ups, contacts, technical cases, interactions (no opportunities, offers or pipeline figures; "Open technical cases" instead) |
+| Partner | everything except offers |
+| no Type / other | everything |
+
+A section that is left out still appears when it has rows, so nothing in the CRM is ever hidden.
+
 Address: `https://<site>/api/client-dashboard?b=EU|USA&id=<Clients row id>&k=<key>`.
 
 ## Protection
