@@ -103,6 +103,8 @@ form.contact label.check { display: flex; align-items: flex-start; gap: 10px; fo
 form.contact label.check input { width: 20px; height: 20px; flex: 0 0 20px; margin: 2px 0 0; accent-color: var(--red); }
 .pick-summary { margin: 0; font-size: .9rem; color: var(--muted); overflow-wrap: anywhere; }
 .choices { display: grid; gap: 2px; }
+.choices.cols { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); column-gap: 16px; }
+.tech-areas { margin: 0 0 8px; }
 .form-error { margin: 0; color: var(--red); font-size: .92rem; }
 [hidden] { display: none !important; }
 

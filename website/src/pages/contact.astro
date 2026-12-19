@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import { industries } from '../lib/products.js';
 import { countries } from '../lib/countries.js';
 const requestTypes = ['More information', 'Product samples', 'A quotation', 'Technical support'];
-const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Dairy', 'Starch and sugar', 'Plant extracts', 'Feed', 'Other'];
 ---
 <Base title="Contact" description="Contact Umycs about Nutrycs® enzyme solutions, datasheets, samples, quotations and technical support.">
   <div class="page-head"><div class="wrap">
@@ -15,6 +14,7 @@ const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Da
       <input type="hidden" name="form-name" value="contact" />
       <input type="hidden" name="product" id="product" />
       <input type="hidden" name="request" id="request" />
+      <input type="hidden" name="industry" id="industry" />
       <p class="hidden"><label>Leave this empty <input name="company-website" /></label></p>
       <div class="row">
         <label>Name <input name="name" required autocomplete="name" /></label>
@@ -31,11 +31,20 @@ const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Da
       </div>
 
       <fieldset class="pick">
+        <legend>Application area(s) <span class="opt">(optional, choose one or more)</span></legend>
+        <div class="choices cols">
+          {industries.map((ind) => (
+            <label class="check"><input type="checkbox" value={ind.name} data-industry /> <span>{ind.name}</span></label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="pick">
         <legend>Products you are interested in <span class="opt">(optional, choose one or more)</span></legend>
         <input type="search" id="product-filter" placeholder="Search products" aria-label="Search products" />
         <div class="pick-list" id="product-list">
           {industries.map((ind) => (
-            <div class="pick-group" data-group>
+            <div class="pick-group" data-group data-industry-name={ind.name}>
               <p class="pick-head">{ind.name}</p>
               {ind.products.map((p) => (
                 <label class="check"><input type="checkbox" value={p.name} data-product /> <span>{p.name}</span></label>
@@ -59,12 +68,7 @@ const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Da
       <fieldset class="pick" id="tech" hidden>
         <legend>Your technical question</legend>
         <p class="note" style="margin-top:0">The more we know about your process, the faster our application specialists can advise you.</p>
-        <label>Application
-          <select name="application" id="application">
-            <option value="">Choose an application</option>
-            {applications.map((a) => <option value={a}>{a}</option>)}
-          </select>
-        </label>
+        <p class="tech-areas">Application area(s): <strong id="tech-areas">none chosen yet, please tick them above</strong></p>
         <label><span>What is the problem or question?</span>
           <textarea name="question" id="question" rows="4" placeholder="Describe your product, the problem you see and what you would like to achieve, e.g. slow filtration or low yield"></textarea>
         </label>
@@ -105,9 +109,15 @@ const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Da
     };
     boxes.forEach((b) => b.addEventListener('change', updateSummary));
 
-    filter.addEventListener('input', () => {
+    // Application areas: only show the products of the ticked industries (all when none is ticked).
+    const areas = [...document.querySelectorAll<HTMLInputElement>('input[data-industry]')];
+    const techAreas = document.getElementById('tech-areas')!;
+    const chosenAreas = () => areas.filter((a) => a.checked).map((a) => a.value);
+    const applyFilter = () => {
       const q = filter.value.trim().toLowerCase();
+      const picked = chosenAreas();
       document.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+        if (picked.length && !picked.includes(g.dataset.industryName || '')) { g.hidden = true; return; }
         let any = false;
         g.querySelectorAll<HTMLElement>('label.check').forEach((l) => {
           const show = !q || l.textContent!.toLowerCase().includes(q);
@@ -116,13 +126,21 @@ const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Da
         });
         g.hidden = !any;
       });
-    });
+      techAreas.textContent = picked.length ? picked.join(', ') : 'none chosen yet, please tick them above';
+    };
+    filter.addEventListener('input', applyFilter);
+    areas.forEach((a) => a.addEventListener('change', applyFilter));
 
     // Coming from a product page: tick that product and ask for more information.
     const pre = new URLSearchParams(location.search).get('product');
     if (pre) {
       const box = boxes.find((b) => b.value === pre);
-      if (box) { box.checked = true; box.closest('label')!.scrollIntoView({ block: 'nearest' }); }
+      if (box) {
+        box.checked = true;
+        const area = areas.find((a) => a.value === box.closest<HTMLElement>('[data-group]')?.dataset.industryName);
+        if (area) { area.checked = true; applyFilter(); }
+        box.closest('label')!.scrollIntoView({ block: 'nearest' });
+      }
       requests[0].checked = true;
       updateSummary();
     }
@@ -155,6 +173,7 @@ const applications = ['Fruit juice and syrups', 'Wine', 'Brewing', 'Baking', 'Da
       }
       (document.getElementById('product') as HTMLInputElement).value = selected().join(', ');
       (document.getElementById('request') as HTMLInputElement).value = req.join(', ');
+      (document.getElementById('industry') as HTMLInputElement).value = chosenAreas().join(', ');
     });
   </script>
 </Base>

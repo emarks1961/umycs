@@ -44,7 +44,9 @@ export function fields(data = {}) {
     request: clean(data.request),
     message: String(data.message ?? '').trim(),
     // Technical support requests (optional)
-    application: clean(data.application),
+    // Application area(s): the industries ticked on the form (comma-separated); application = the first one.
+    industry: clean(data.industry || data.application),
+    application: clean(data.application) || clean(data.industry).split(',')[0].trim(),
     question: String(data.question ?? '').trim(),
     process: String(data.process ?? '').trim(),
     target: clean(data.target),
@@ -69,7 +71,8 @@ export function interactionRow(f, createdAt, submissionId) {
       `Country: ${f.country}`,
       `Requested: ${f.request}`,
       `Products: ${f.product}`,
-      ...(f.question ? [`Application: ${f.application}`, `Process conditions: ${f.process}`, `Target: ${f.target}`] : []),
+      ...(f.industry ? [`Application area(s): ${f.industry}`] : []),
+      ...(f.question ? [`Process conditions: ${f.process}`, `Target: ${f.target}`] : []),
       email ? `Enquiry handled from ${f.mailbox || 'Outlook'}, original subject: ${f.subject || ''}\nMessage-ID: ${submissionId || ''}`
         : `Netlify submission: ${submissionId || ''}`,
     ].join('\n'),
@@ -105,7 +108,7 @@ export function offerRowFromRequest(f) {
 export function teamsMessage(f, base, outcome, draft = null) {
   const facts = [
     ['Name', f.name], ['Company', f.company], ['Email', f.email], ['Country', f.country],
-    ['Requested', f.request || '-'], ['Products', f.product || '-'],
+    ['Requested', f.request || '-'], ...(f.industry ? [['Application areas', f.industry]] : []), ['Products', f.product || '-'],
   ].map(([title, value]) => ({ title, value: value || '-' }));
   const body = [
     { type: 'TextBlock', size: 'Medium', weight: 'Bolder', wrap: true,
