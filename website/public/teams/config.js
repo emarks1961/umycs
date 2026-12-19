@@ -7,14 +7,17 @@
   function valid(value) {
     try {
       const u = new URL(value.trim());
-      return u.origin === location.origin && u.pathname === '/api/client-dashboard' &&
-        /^(EU|USA)$/i.test(u.searchParams.get('b') || '') && u.searchParams.get('id') && u.searchParams.get('k');
+      if (u.origin !== location.origin || !u.searchParams.get('k')) return false;
+      if (u.pathname === '/api/technical-cases') return true;
+      return u.pathname === '/api/client-dashboard' &&
+        /^(EU|USA)$/i.test(u.searchParams.get('b') || '') && Boolean(u.searchParams.get('id'));
     } catch { return false; }
   }
 
   function update() {
     const ok = valid(link.value);
-    err.textContent = link.value && !ok ? 'This is not a dashboard link from the CRM.' : '';
+    if (ok && link.value.indexOf('/api/technical-cases') > 0 && name.value === 'Dashboard') name.value = 'Technical cases';
+    err.textContent = link.value && !ok ? 'This is not a dashboard or technical cases link from SeaTable.' : '';
     microsoftTeams.pages.config.setValidityState(Boolean(ok));
   }
 
@@ -26,12 +29,13 @@
 
     microsoftTeams.pages.config.registerOnSaveHandler(function (save) {
       const url = link.value.trim();
-      const id = new URL(url).searchParams.get('id');
+      const u = new URL(url);
+      const cases = u.pathname === '/api/technical-cases';
       microsoftTeams.pages.config.setConfig({
-        entityId: 'umycs-dashboard-' + id,
+        entityId: cases ? 'umycs-technical-cases' : 'umycs-dashboard-' + u.searchParams.get('id'),
         contentUrl: url,
         websiteUrl: url,
-        suggestedDisplayName: name.value.trim() || 'Dashboard',
+        suggestedDisplayName: name.value.trim() || (cases ? 'Technical cases' : 'Dashboard'),
       }).then(function () { save.notifySuccess(); }).catch(function (e) { save.notifyFailure(String(e)); });
     });
     link.addEventListener('input', update);
