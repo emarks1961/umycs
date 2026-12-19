@@ -19,9 +19,28 @@ export const wantsChannel = (row, types) => types.has(String(row.Type ?? '').tri
 
 /** Channel id from a channel web link (.../l/channel/19%3a...%40thread.tacv2/Name?groupId=...). */
 export function channelIdFromUrl(url) {
-  const m = /\/channel\/([^/?#]+)/.exec(String(url ?? ''));
-  if (!m) return '';
-  try { return decodeURIComponent(m[1]); } catch { return ''; }
+  const u = String(url ?? '');
+  const m = /\/channel\/([^/?#]+)/.exec(u);
+  try {
+    if (m) return decodeURIComponent(m[1]);
+    // Tab deep link (.../l/entity/<app>/<entity>?...&context={"channelId":"19:..."})
+    const c = /[?&]context=([^&#]+)/.exec(u);
+    if (c) return String(JSON.parse(decodeURIComponent(c[1])).channelId || '');
+  } catch { /* not a Teams link */ }
+  return '';
+}
+
+/** Link written to Clients."Teams channel": the Dashboard tab when it has a deep link, otherwise the channel. */
+export const channelLink = (channel, dashboard) => dashboard?.webUrl || channel?.webUrl || '';
+
+/** Tabs order (Graph beta sortOrderIndex, a numeric string): new index that puts the dashboard first, or null if it is. */
+export function firstSortIndex(dashboard, tabs) {
+  const idx = (t) => Number(t?.sortOrderIndex);
+  const others = tabs.filter((t) => t.id !== dashboard?.id && Number.isFinite(idx(t)));
+  if (!dashboard || !others.length) return null;
+  const min = Math.min(...others.map(idx));
+  if (Number.isFinite(idx(dashboard)) && idx(dashboard) < min) return null;
+  return String(Math.max(0, min - 100));
 }
 
 /** The existing channel for a CRM row: the stored link first, otherwise the same name (case-insensitive). */
