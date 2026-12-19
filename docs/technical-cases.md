@@ -9,6 +9,7 @@ Technical questions (application advice, dosage, troubleshooting) are tracked in
 | Teams, Umycs Clients > General | A card for each new case, and for each reply from the supplier or the client, with a button that opens the case. |
 | Teams tab "Technical cases" | All open cases by status, with due dates and the latest step (Umycs dashboard app). |
 | Teams client channel, Dashboard tab | A "Technical cases" section with the cases of that client or supplier. |
+| Website contact form | "Technical support" shows fields for application, question, process conditions and target. EU requests open a case directly; the Teams card has **Open the technical case** and **Reply to the client** (the subject links the replies to the case). |
 | SeaTable | Change status, owner, due date, recommendation and outcome; add knowledge base entries. |
 
 ## How it works
@@ -55,4 +56,4 @@ Optional variables: `TECH_CATEGORY` (default Technical), `LOOKBACK_MINUTES` (60)
 - `/api/technical-cases?k=<key>`: overview of open cases (key = HMAC of `TS:overview` with `DASHBOARD_SECRET`).
 - `/api/client-dashboard`: EU dashboards show the client's cases when `SEATABLE_TOKEN_TS` is set.
 
-The USA team has no Technical Service base yet; USA dashboards are unchanged.
+The USA team has no Technical Service base yet; USA dashboards are unchanged and USA technical requests from the website stay in CRM USA (the Teams card says so).

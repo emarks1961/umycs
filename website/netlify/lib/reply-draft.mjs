@@ -94,6 +94,7 @@ export function emailHtml(f, cover, sections, missingSheets = []) {
 }
 
 export function subjectFor(f, w) {
+  if (f.replySubject) return String(f.replySubject).slice(0, 250);
   if (f.origin === 'offer') {
     const what = [w.info && 'product information', w.samples && 'samples', w.quote && 'quotation'].filter(Boolean).join(', ');
     return `Umycs Nutrycs® ${what || 'information'}`.replace(/, ([^,]*)$/, ' and $1');
